@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+    <rect width="800" height="800" fill="#fffdf2"/>
+    <circle cx="400" cy="300" r="170" fill="#fff4a8"/>
+    <text x="400" y="560" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#fff0a0" text-anchor="middle">SUNNY</text>
+    <text x="400" y="650" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#ffe98a" text-anchor="middle">SAVINGS</text>
+    <text x="400" y="720" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#f4efd0" text-anchor="middle">at Brightside Solar — ask us how</text></svg>

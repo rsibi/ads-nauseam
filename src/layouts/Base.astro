@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = 'A wall of good and bad billboards and out-of-home ads.' } = Astro.props;
+const fullTitle = title ? `${title} · AdsNauseam` : 'AdsNauseam';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="/">Ads<span>Nauseam</span></a>
+      <p class="tagline">The good, the bad, and the 70&nbsp;mph unreadable.</p>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>All sample ads on this site are made up. Real brands belong to their owners.</p>
+    </footer>
+  </body>
+</html>

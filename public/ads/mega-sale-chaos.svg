@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+    <rect width="1200" height="400" fill="#ffef3a"/>
+    <rect x="0" y="0" width="1200" height="70" fill="#e4002b"/>
+    <text x="20" y="52" font-family="Helvetica, Arial, sans-serif" font-size="44" font-weight="900" fill="#fff">MEGA SPRING SUMMER CLEARANCE BLOWOUT EVENT!!!</text>
+    <text x="30" y="140" font-family="Helvetica, Arial, sans-serif" font-size="56" font-weight="900" fill="#1d3fbb">UP TO 70% OFF*</text>
+    <text x="30" y="190" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#e4002b">Sofas • Beds • Lamps • Rugs • Patio • Kids • Pets • More</text>
+    <text x="30" y="235" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#111">Fri–Sun only! Doors open 7am! First 100 shoppers get a FREE tote!</text>
+    <text x="30" y="275" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#111">Financing available • No payments till 2028 • Price match guaranteed</text>
+    <text x="30" y="312" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#111">Exit 14 → left at lights → past the gas station → behind DiscountMart</text>
+    <circle cx="1030" cy="230" r="120" fill="#e4002b"/>
+    <text x="1030" y="215" font-family="Helvetica, Arial, sans-serif" font-size="48" font-weight="900" fill="#fff" text-anchor="middle">SALE</text>
+    <text x="1030" y="265" font-family="Helvetica, Arial, sans-serif" font-size="38" font-weight="900" fill="#ffef3a" text-anchor="middle">SALE!</text>
+    <text x="30" y="380" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#333">*Exclusions apply. See store for details. Not valid with other offers. While supplies last. Some items may vary from images shown.</text>
+    <text x="760" y="350" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1d3fbb">SOFA SHACK</text></svg>

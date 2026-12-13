@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const ads = await getCollection('ads');
+  return ads.map((ad) => ({ params: { id: ad.id }, props: { ad } }));
+}
+
+const { ad } = Astro.props;
+const d = ad.data;
+const { Content } = await render(ad);
+const hasBody = Boolean(ad.body?.trim());
+const spotted = d.spotted?.toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+---
+<Base title={d.title} description={d.summary}>
+  <a class="back" href="/">← Back to the wall</a>
+  <article class="detail">
+    <figure class="detail-figure">
+      <span class={`stamp stamp-${d.verdict} stamp-big`}>{d.verdict === 'good' ? 'Good' : 'Bad'}</span>
+      <img src={d.image} alt={d.imageAlt} />
+    </figure>
+
+    <div class="detail-body">
+      <h1>{d.title}</h1>
+      <p class="summary">{d.summary}</p>
+
+      <ul class="detail-tags">
+        {d.tags.map((t) => <li><a class="tag" href={`/?tag=${encodeURIComponent(t)}`}>#{t}</a></li>)}
+      </ul>
+
+      <dl class="facts">
+        {d.location && (<><dt>Where</dt><dd>{d.location}</dd></>)}
+        {spotted && (<><dt>Spotted</dt><dd>{spotted}</dd></>)}
+        {d.advertiser && (<><dt>Advertiser</dt><dd>{d.advertiser}</dd></>)}
+        {d.mediaOwner && (<><dt>Media owner</dt><dd>{d.mediaOwner}</dd></>)}
+      </dl>
+
+      {d.posterComment && (
+        <blockquote class="comment">
+          <p>{d.posterComment}</p>
+          <footer>— {d.postedBy ?? 'Whoever spotted it'}</footer>
+        </blockquote>
+      )}
+      {!d.posterComment && d.postedBy && <p class="muted">Spotted by {d.postedBy}</p>}
+
+      {d.ownerComment && (
+        <blockquote class="comment comment-owner">
+          <p>{d.ownerComment}</p>
+          <footer>— Curator's note</footer>
+        </blockquote>
+      )}
+
+      {hasBody && <div class="notes"><Content /></div>}
+    </div>
+  </article>
+</Base>

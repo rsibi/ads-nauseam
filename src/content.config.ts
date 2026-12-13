@@ -1,0 +1,32 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// One ad = one markdown file in src/content/ads/.
+// The file name (without .md) becomes the ad's URL: /ads/<file-name>/
+const ads = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/ads' }),
+  schema: z.object({
+    title: z.string(),
+    // Either a path inside /public (e.g. "/ads/foo.jpg") or a full https:// URL,
+    // so images can later move to Cloudflare R2 without changing anything else.
+    image: z.string().refine((v) => v.startsWith('/') || v.startsWith('https://'), {
+      message: 'image must start with "/" or "https://"',
+    }),
+    imageAlt: z.string(),
+    verdict: z.enum(['good', 'bad']),
+    // Lowercase words joined by dashes, e.g. "too-much-text".
+    tags: z.array(z.string().regex(/^[a-z0-9-]+$/, 'tags must be lowercase-with-dashes')).default([]),
+    // One-liner shown in the tooltip on the home page.
+    summary: z.string(),
+    location: z.string().optional(),
+    spotted: z.coerce.date().optional(),
+    advertiser: z.string().optional(),
+    mediaOwner: z.string().optional(),
+    postedBy: z.string().optional(),
+    posterComment: z.string().optional(),
+    ownerComment: z.string().optional(),
+  }),
+});
+
+export const collections = { ads };
