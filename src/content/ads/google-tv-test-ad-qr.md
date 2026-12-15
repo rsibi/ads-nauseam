@@ -1,5 +1,5 @@
 ---
-title: "Hi, this is a test ad"
+title: "Hi, this is a test ad, no seriously!"
 image: /ads/google-tv-test-ad-qr.jpg
 imageAlt: "Google TV home screen with a sponsored green banner reading 'hi this is a test ad, feel free to ignore' and a 'Scan QR code' button"
 verdict: bad
