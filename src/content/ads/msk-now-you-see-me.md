@@ -10,6 +10,6 @@ location: "NJ Turnpike"
 advertiser: "Memorial Sloan Kettering Cancer Center (MSK)"
 mediaOwner: "Outfront"
 postedBy: "Sibi"
-posterComment: "I love when I see billboards that my company bought or ran but equal pain when things like this happen!"
+posterComment: "I love seeing billboards that my company bought or ran, but it's equally painful when things like this happen!"
 added: 2026-12-15T05:33:00Z
 ---
