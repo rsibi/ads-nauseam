@@ -25,7 +25,10 @@ const ads = defineCollection({
     summary: z.string(),
     // These four always show under the photo. Write "Unknown" if you don't know.
     location: z.string().min(1),
+    // When the ad was spotted in the wild. Optional; shows "Unknown" if blank.
     spotted: z.coerce.date().optional(),
+    // When the ad was added to this site. Required; lists are sorted newest first by this.
+    added: z.coerce.date(),
     advertiser: z.string().min(1),
     mediaOwner: z.string().min(1),
     postedBy: z.string().min(1),

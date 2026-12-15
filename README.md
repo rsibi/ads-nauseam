@@ -31,7 +31,8 @@ headline: "A punchier front-page line"   # optional, falls back to title
 tags: [food-drink, too-much-text]   # lowercase-with-dashes
 summary: "The short deck under the title on the ad page."
 location: "A40, westbound"          # required ("Unknown" if not known)
-spotted: 2026-12-13                 # optional
+spotted: 2026-12-13                 # optional: date seen in the wild ("Unknown" if blank)
+added: 2026-12-15T09:30:00Z         # required: when it was added here; newest shows first
 advertiser: "Burger Co"             # required ("Unknown" if not known)
 mediaOwner: "Some Outdoor Co"       # required ("Unknown" if not known)
 postedBy: "Alex"                    # required

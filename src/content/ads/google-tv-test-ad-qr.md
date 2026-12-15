@@ -11,4 +11,5 @@ mediaOwner: "Google TV"
 postedBy: "Sibi"
 spotted: 2026-12-15
 posterComment: "It took me a couple of deep breaths and 100% will power to not scan it. Human 1, Sneaky Advertiser 0."
+added: 2026-12-15T05:10:00Z
 ---

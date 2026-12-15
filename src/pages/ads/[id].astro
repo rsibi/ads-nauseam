@@ -22,6 +22,9 @@ const facts = [
   ['Media owner', d.mediaOwner],
   ['Where', d.location],
   ['Spotted by', d.postedBy],
+  ['Date spotted', d.spotted
+    ? d.spotted.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+    : 'Unknown'],
 ].filter(([, v]) => v) as [string, string][];
 
 // "More #tag": other ads sharing this ad's first tag that has any.

@@ -91,7 +91,7 @@ main { padding-top: 24px; }
 .ad h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: .98; text-transform: uppercase; }
 .ad-tall h1 { font-size: clamp(44px, 5vw, 64px); }
 .deck { margin: 0; font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.4; color: #222; }
-.facts { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 12px 0; border-bottom: 2px solid var(--ink); }
+.facts { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding: 12px 0; border-bottom: 2px solid var(--ink); }
 .ad-tall .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 @media (max-width: 600px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .facts div { display: flex; flex-direction: column; gap: 2px; }

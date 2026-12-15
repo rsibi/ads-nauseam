@@ -6,11 +6,9 @@ import path from 'node:path';
 
 export type Ad = CollectionEntry<'ads'>;
 
-/** All ads, newest first (ads without a date go last). */
+/** All ads, most recently added to the site first. */
 export async function getAds(): Promise<Ad[]> {
-  return (await getCollection('ads')).sort(
-    (a, b) => (b.data.spotted?.getTime() ?? 0) - (a.data.spotted?.getTime() ?? 0),
-  );
+  return (await getCollection('ads')).sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
 }
 
 /** Image width/height, read at build time, so pages can reserve space and pick a layout. */
