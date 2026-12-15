@@ -1,5 +1,5 @@
 ---
-title: "Where kids rank highest."
+title: "Where kids rank highest"
 headline: "\"Top 5 in the world. Top 10 in the nation.\""
 image: /ads/chla-kids-rank-highest.jpg
 imageAlt: "Blue Children's Hospital Los Angeles billboard: 'Where kids rank highest. Top 5 in the world. Top 10 in the nation.' with a 125 years mark, Newsweek and U.S. News award badges, and a smiling child holding a red heart pillow"
