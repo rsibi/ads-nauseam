@@ -7,7 +7,6 @@ const ads = (await getAds()).filter((ad) => ad.data.hall === 'fame');
 ---
 <Base section="fame" title="Hall of Fame">
   <h1 class="section-title">Hall of Fame</h1>
-  <p class="section-deck">The best of the best: ads that land in a single glance.</p>
   {ads.length ? (
     <section class="columns" aria-label="Hall of Fame">
       {ads.map((ad, i) => <AdFigure ad={ad} eager={i < 6} />)}

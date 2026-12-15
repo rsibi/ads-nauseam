@@ -7,7 +7,6 @@ const ads = (await getAds()).filter((ad) => ad.data.hall === 'shame');
 ---
 <Base section="shame" title="Hall of Shame">
   <h1 class="section-title">Hall of Shame</h1>
-  <p class="section-deck">The worst of the worst: ads that confuse, mislead or can't be read at speed.</p>
   {ads.length ? (
     <section class="columns" aria-label="Hall of Shame">
       {ads.map((ad, i) => <AdFigure ad={ad} eager={i < 6} />)}
