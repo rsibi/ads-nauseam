@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa6ff"/><stop offset="1" stop-color="#bfe3ff"/></linearGradient></defs>
-    <rect width="1200" height="400" fill="url(#g)"/>
-    <ellipse cx="250" cy="300" rx="160" ry="40" fill="#fff" opacity=".85"/>
-    <ellipse cx="900" cy="120" rx="120" ry="30" fill="#fff" opacity=".7"/>
-    <path d="M700 230 l120 -20 l30 -40 l14 0 l-12 44 l70 -10 l16 -22 l10 0 l-6 28 l-6 28 l-10 0 l-16 -22 l-70 -10 l12 44 l-14 0 l-30 -40 z" fill="#fff" transform="rotate(-8 800 230)"/>
-    <text x="80" y="210" font-family="Helvetica, Arial, sans-serif" font-size="110" font-weight="300" fill="#fff">Look up.</text>
-    <text x="84" y="260" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#fff" letter-spacing="4">NIMBUS AIR — DAILY TO LISBON</text></svg>

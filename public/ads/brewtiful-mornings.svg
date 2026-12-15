@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
-    <rect width="1200" height="400" fill="#2b1a12"/>
-    <circle cx="930" cy="210" r="120" fill="#f3e3c8"/>
-    <rect x="850" y="150" width="160" height="150" rx="16" fill="#c8763a"/>
-    <path d="M1010 180 q60 0 60 50 t-60 50" fill="none" stroke="#c8763a" stroke-width="18"/>
-    <path d="M890 130 q15 -30 0 -60 M930 130 q15 -30 0 -60 M970 130 q15 -30 0 -60" stroke="#f3e3c8" stroke-width="6" fill="none" opacity=".7"/>
-    <text x="80" y="200" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700" fill="#f3e3c8">Mondays,</text>
-    <text x="80" y="300" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700" fill="#f3e3c8">handled.</text>
-    <text x="80" y="360" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#c8763a" letter-spacing="6">KILN COFFEE</text></svg>
