@@ -1,0 +1,18 @@
+---
+import { hallLabel, imageSize, type Ad } from '../lib/ads';
+
+interface Props { ad: Ad; eager?: boolean }
+const { ad, eager = false } = Astro.props;
+const d = ad.data;
+const { width, height } = await imageSize(d.image);
+const meta = [d.location, d.tags[0] && `#${d.tags[0]}`].filter(Boolean).join(' · ');
+---
+<figure class="story" data-verdict={d.verdict} data-tags={d.tags.join(' ')}>
+  <a href={`/ads/${ad.id}/`}>
+    <img src={d.image} alt={d.imageAlt} width={width} height={height}
+      loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    {d.hall && <span class={`hall hall-${d.hall}`}>{hallLabel[d.hall]}</span>}
+    <span class="story-head">{d.headline ?? d.title}</span>
+    {meta && <span class="story-meta">{meta}</span>}
+  </a>
+</figure>

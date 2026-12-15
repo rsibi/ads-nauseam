@@ -1,12 +1,27 @@
 ---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/libre-franklin/latin-400.css';
+import '@fontsource/libre-franklin/latin-600.css';
+import '@fontsource/libre-franklin/latin-800.css';
+import '@fontsource/libre-franklin/latin-900.css';
+import '@fontsource/libre-caslon-text/latin-400.css';
+import '@fontsource/libre-caslon-text/latin-400-italic.css';
 import '../styles/global.css';
 
+type Section = 'front' | 'index' | 'shame' | 'fame' | 'tip' | null;
 interface Props {
   title?: string;
   description?: string;
+  section?: Section;
 }
-const { title, description = 'A wall of good and bad billboards and out-of-home ads.' } = Astro.props;
-const fullTitle = title ? `${title} · AdsNauseam` : 'AdsNauseam';
+const { title, description = 'A tabloid of good and bad billboards and out-of-home ads.', section = null } = Astro.props;
+const fullTitle = title ? `${title} · Ads Nauseam` : 'Ads Nauseam';
+const tabs: { id: Section; href: string; label: string }[] = [
+  { id: 'front', href: '/', label: 'Front page' },
+  { id: 'index', href: '/tags/', label: 'Index' },
+  { id: 'shame', href: '/hall-of-shame/', label: 'Hall of Shame' },
+  { id: 'fame', href: '/hall-of-fame/', label: 'Hall of Fame' },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -18,15 +33,26 @@ const fullTitle = title ? `${title} · AdsNauseam` : 'AdsNauseam';
     <title>{fullTitle}</title>
   </head>
   <body>
-    <header class="site-header">
-      <a class="logo" href="/">Ads<span>Nauseam</span></a>
-      <p class="tagline">The good, the bad, and the 70&nbsp;mph unreadable.</p>
-    </header>
-    <main>
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <p>Ads shown belong to their advertisers. Photos are shared here for commentary.</p>
-    </footer>
+    <div class="page">
+      <header class="masthead">
+        <div class="dateline">
+          <span data-today></span><span>Vol. 0 · No. 0</span>
+        </div>
+        <a class="nameplate" href="/">Ads Nauseam</a>
+      </header>
+      <nav class="sections" aria-label="Sections">
+        {tabs.map((t) => (
+          <a href={t.href} aria-current={section === t.id ? 'page' : undefined}>{t.label}</a>
+        ))}
+        <a href="/tip/" class="tip" aria-current={section === 'tip' ? 'page' : undefined}>Tip us off →</a>
+      </nav>
+      <main>
+        <slot />
+      </main>
+      <footer class="colophon">
+        <p>Ads shown belong to their advertisers. Photos are shared here for commentary.</p>
+      </footer>
+    </div>
+    <script src="../scripts/today.ts"></script>
   </body>
 </html>

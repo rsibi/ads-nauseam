@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { getAds, hallLabel, imageSize } from '../../lib/ads';
 
 export async function getStaticPaths() {
   const ads = await getCollection('ads');
@@ -11,49 +12,78 @@ const { ad } = Astro.props;
 const d = ad.data;
 const { Content } = await render(ad);
 const hasBody = Boolean(ad.body?.trim());
-const spotted = d.spotted?.toLocaleDateString('en-GB', {
-  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-});
+const { width, height } = await imageSize(d.image);
+// Tall ads (bus shelters, kiosks) get photo-left / story-right; wide ones get one column.
+const tall = height / width > 1.1;
+
+const facts = [
+  ['Advertiser', d.advertiser],
+  ['Media owner', d.mediaOwner],
+  ['Where', d.location],
+  ['Spotted by', d.postedBy],
+].filter(([, v]) => v) as [string, string][];
+
+// "More #tag": other ads sharing this ad's first tag that has any.
+const others = (await getAds()).filter((a) => a.id !== ad.id);
+const moreTag = d.tags.find((t) => others.some((a) => a.data.tags.includes(t)));
+const more = moreTag ? others.filter((a) => a.data.tags.includes(moreTag)).slice(0, 3) : [];
+
+const noteSubject = `About your ad: ${d.title}`;
+const noteBody = [
+  `Hello${d.advertiser ? ` ${d.advertiser} team` : ''},`,
+  '',
+  `I saw your ad "${d.title}"${d.location ? ` in ${d.location}` : ''}.`,
+  '',
+  d.posterComment ?? '',
+  '',
+  'Thanks,',
+].join('\n');
+const mailto = `mailto:?subject=${encodeURIComponent(noteSubject)}&body=${encodeURIComponent(noteBody)}`;
 ---
-<Base title={d.title} description={d.summary}>
-  <a class="back" href="/">← Back to the wall</a>
-  <article class="detail">
-    <figure class="detail-figure">
-      <span class={`stamp stamp-${d.verdict} stamp-big`}>{d.verdict === 'good' ? 'Good' : 'Bad'}</span>
-      <img src={d.image} alt={d.imageAlt} />
+<Base title={d.title} description={d.summary} section="front">
+  <a class="back" href="/">← Front page</a>
+  <article class:list={['ad', tall ? 'ad-tall' : 'ad-wide']}>
+    <header class="ad-head">
+      {d.hall && <span class={`badge badge-${d.hall}`}>{hallLabel[d.hall]}</span>}
+      <h1>{d.title}</h1>
+      <p class="deck">{d.summary}</p>
+    </header>
+
+    <figure class="ad-photo">
+      <img src={d.image} alt={d.imageAlt} width={width} height={height} />
+      {facts.length > 0 && (
+        <dl class="facts">
+          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      )}
     </figure>
 
-    <div class="detail-body">
-      <h1>{d.title}</h1>
-      <p class="summary">{d.summary}</p>
-
-      <ul class="detail-tags">
-        {d.tags.map((t) => <li><a class="tag" href={`/?tag=${encodeURIComponent(t)}`}>#{t}</a></li>)}
-      </ul>
-
-      <dl class="facts">
-        {d.location && (<><dt>Where</dt><dd>{d.location}</dd></>)}
-        {spotted && (<><dt>Spotted</dt><dd>{spotted}</dd></>)}
-        {d.advertiser && (<><dt>Advertiser</dt><dd>{d.advertiser}</dd></>)}
-        {d.mediaOwner && (<><dt>Media owner</dt><dd>{d.mediaOwner}</dd></>)}
-      </dl>
-
-      {d.posterComment && (
-        <blockquote class="comment">
-          <p>{d.posterComment}</p>
-          <footer>— {d.postedBy ?? 'Whoever spotted it'}</footer>
-        </blockquote>
-      )}
-      {!d.posterComment && d.postedBy && <p class="muted">Spotted by {d.postedBy}</p>}
-
-      {d.ownerComment && (
-        <blockquote class="comment comment-owner">
-          <p>{d.ownerComment}</p>
-          <footer>— Curator's note</footer>
-        </blockquote>
-      )}
-
-      {hasBody && <div class="notes"><Content /></div>}
+    <div class="ad-story">
+      <div class="ad-text">
+        {d.posterComment && <p class="comment">{d.posterComment}</p>}
+        {d.ownerComment && <p class="comment comment-owner"><span>Editor's note:</span> {d.ownerComment}</p>}
+        {hasBody && <div class="notes"><Content /></div>}
+        {d.tags.length > 0 && (
+          <p class="filed">Filed under {d.tags.map((t) => <a href={`/tags/?tag=${encodeURIComponent(t)}`}>#{t}</a>)}</p>
+        )}
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" data-share>Share this ad</button>
+        <a class="btn" href={mailto}>Draft a note to the advertiser</a>
+      </div>
     </div>
+
+    {more.length > 0 && (
+      <section class="more">
+        <h2>More #{moreTag}</h2>
+        <div class="more-grid">
+          {more.map((a) => (
+            <a href={`/ads/${a.id}/`}><img src={a.data.image} alt="" loading="lazy" /><span>{a.data.headline ?? a.data.title}</span></a>
+          ))}
+        </div>
+      </section>
+    )}
   </article>
 </Base>
+
+<script src="../../scripts/share.ts"></script>

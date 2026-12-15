@@ -7,8 +7,10 @@ A wall of good and bad billboards and out-of-home ads. Plain static site built w
 ```
 src/content/ads/        one .md file per ad (the file name becomes the URL)
 public/ads/             the ad images
-src/pages/index.astro   the home wall + tag filter
-src/pages/ads/[id].astro  the page for a single ad
+src/pages/index.astro   the front page (3-column wall)
+src/pages/tags/         the Index page with tag filters
+src/pages/hall-of-*.astro  Hall of Shame / Hall of Fame
+src/pages/ads/[id].astro  the page for a single ad (tall photos get a side-by-side layout automatically)
 src/styles/global.css   all the styling
 public/_headers         security headers for Cloudflare Pages
 ```
@@ -24,8 +26,10 @@ title: "Bigger Than Your Problems"
 image: /ads/big-burger.jpg
 imageAlt: "Billboard of a huge burger next to a motorway"
 verdict: bad              # good or bad
+hall: shame               # optional: shame or fame, for the standouts only
+headline: "A punchier front-page line"   # optional, falls back to title
 tags: [food-drink, too-much-text]   # lowercase-with-dashes
-summary: "One line. Shown when you hover the ad on the wall."
+summary: "The short deck under the title on the ad page."
 location: "A40, westbound"          # optional
 spotted: 2026-12-13                 # optional
 advertiser: "Burger Co"             # optional

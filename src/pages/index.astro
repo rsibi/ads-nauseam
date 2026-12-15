@@ -1,103 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import AdCard from '../components/AdCard.astro';
+import AdFigure from '../components/AdFigure.astro';
+import { getAds } from '../lib/ads';
 
-// Newest first (ads without a date go last).
-const ads = (await getCollection('ads')).sort(
-  (a, b) => (b.data.spotted?.getTime() ?? 0) - (a.data.spotted?.getTime() ?? 0),
-);
-
-// Tag list with counts, most used first.
-const tagCounts = new Map<string, number>();
-for (const ad of ads) for (const t of ad.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
-const tags = [...tagCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const ads = await getAds();
 ---
-<Base>
-  <section class="filters" aria-label="Filter ads">
-    <div class="verdicts" role="group" aria-label="Verdict">
-      <button type="button" data-verdict-btn="all" aria-pressed="true">All</button>
-      <button type="button" data-verdict-btn="good" aria-pressed="false">👍 Good</button>
-      <button type="button" data-verdict-btn="bad" aria-pressed="false">👎 Bad</button>
-    </div>
-    <div class="tags" role="group" aria-label="Tags">
-      {tags.map(([tag, count]) => (
-        <button type="button" class="tag" data-tag-btn={tag} aria-pressed="false">
-          #{tag} <span class="count">{count}</span>
-        </button>
-      ))}
-    </div>
-    <p class="status" aria-live="polite">
-      <span id="shown-count">{ads.length}</span> of {ads.length} ads
-      <button type="button" id="clear" class="clear" hidden>Clear filters</button>
-    </p>
+<Base section="front">
+  <section class="columns" aria-label="Front page">
+    {ads.map((ad, i) => <AdFigure ad={ad} eager={i < 6} />)}
   </section>
-
-  <ul class="wall" id="wall">
-    {ads.map((ad, i) => <AdCard ad={ad} index={i} />)}
-  </ul>
-  <p class="empty" id="empty" hidden>No ads match all of those tags. Try removing one.</p>
 </Base>
-
-<script>
-  // Instant client-side filtering. Selected tags are combined with AND,
-  // so each extra tag narrows the wall. State is mirrored in the URL
-  // (?tag=a,b&verdict=bad) so a filtered view can be shared as a link.
-  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
-  const tagBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-tag-btn]')];
-  const verdictBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-verdict-btn]')];
-  const shown = document.getElementById('shown-count')!;
-  const empty = document.getElementById('empty')!;
-  const clear = document.getElementById('clear') as HTMLButtonElement;
-
-  const knownTags = new Set(tagBtns.map((b) => b.dataset.tagBtn!));
-  const params = new URLSearchParams(location.search);
-  const selected = new Set(
-    (params.get('tag') ?? '').split(',').filter((t) => knownTags.has(t)),
-  );
-  let verdict = ['good', 'bad'].includes(params.get('verdict') ?? '') ? params.get('verdict')! : 'all';
-
-  function render() {
-    let count = 0;
-    for (const card of cards) {
-      const cardTags = (card.dataset.tags ?? '').split(' ');
-      const ok =
-        (verdict === 'all' || card.dataset.verdict === verdict) &&
-        [...selected].every((t) => cardTags.includes(t));
-      card.hidden = !ok;
-      if (ok) count++;
-    }
-    for (const b of tagBtns) b.setAttribute('aria-pressed', String(selected.has(b.dataset.tagBtn!)));
-    for (const b of verdictBtns) b.setAttribute('aria-pressed', String(b.dataset.verdictBtn === verdict));
-    shown.textContent = String(count);
-    empty.hidden = count > 0;
-    clear.hidden = selected.size === 0 && verdict === 'all';
-
-    const next = new URLSearchParams();
-    if (selected.size) next.set('tag', [...selected].join(','));
-    if (verdict !== 'all') next.set('verdict', verdict);
-    const qs = next.toString();
-    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
-  }
-
-  for (const b of tagBtns) {
-    b.addEventListener('click', () => {
-      const t = b.dataset.tagBtn!;
-      selected.has(t) ? selected.delete(t) : selected.add(t);
-      render();
-    });
-  }
-  for (const b of verdictBtns) {
-    b.addEventListener('click', () => {
-      verdict = b.dataset.verdictBtn!;
-      render();
-    });
-  }
-  clear.addEventListener('click', () => {
-    selected.clear();
-    verdict = 'all';
-    render();
-  });
-
-  render();
-</script>

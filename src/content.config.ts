@@ -15,9 +15,13 @@ const ads = defineCollection({
     }),
     imageAlt: z.string(),
     verdict: z.enum(['good', 'bad']),
+    // Optional: put the ad in the Hall of Shame or Hall of Fame (only the standouts).
+    hall: z.enum(['shame', 'fame']).optional(),
+    // Optional punchier line for the front page; falls back to the title.
+    headline: z.string().optional(),
     // Lowercase words joined by dashes, e.g. "too-much-text".
     tags: z.array(z.string().regex(/^[a-z0-9-]+$/, 'tags must be lowercase-with-dashes')).default([]),
-    // One-liner shown in the tooltip on the home page.
+    // The short deck under the title on the ad's page.
     summary: z.string(),
     location: z.string().optional(),
     spotted: z.coerce.date().optional(),
