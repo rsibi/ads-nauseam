@@ -92,7 +92,7 @@ main { padding-top: 24px; }
 .badge-fame { background: var(--green); }
 .ad h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: .98; text-transform: uppercase; }
 .ad-tall h1 { font-size: clamp(44px, 5vw, 64px); }
-.deck { margin: 0; font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.4; color: #222; }
+.deck { margin: 0; font-family: var(--serif); font-size: 22px; line-height: 1.4; color: #222; }
 .facts { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 @media (max-width: 700px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .facts div { display: flex; flex-direction: column; gap: 2px; }
