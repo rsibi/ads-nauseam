@@ -35,8 +35,10 @@ spotted: 2026-12-13                 # optional
 advertiser: "Burger Co"             # required ("Unknown" if not known)
 mediaOwner: "Some Outdoor Co"       # required ("Unknown" if not known)
 postedBy: "Alex"                    # required
-posterComment: "What the person who spotted it thinks."  # optional
+posterComment: "What the person who spotted it thinks. *Asterisks* make italics."  # optional
 ownerComment: "Your own note."      # optional
+link: "https://…"                   # optional link shown after the comment
+linkLabel: "See the campaign"       # optional text for that link
 ---
 
 Anything written here (optional) shows as longer notes on the ad's page.

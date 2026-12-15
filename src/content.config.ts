@@ -29,7 +29,11 @@ const ads = defineCollection({
     advertiser: z.string().min(1),
     mediaOwner: z.string().min(1),
     postedBy: z.string().min(1),
+    // Words wrapped in *asterisks* show in italics.
     posterComment: z.string().optional(),
+    // Optional link to more about the ad (campaign page, social post). Must be https://.
+    link: z.string().url().startsWith('https://').optional(),
+    linkLabel: z.string().optional(),
     ownerComment: z.string().optional(),
   }),
 });

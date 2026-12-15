@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getAds, hallLabel, imageSize } from '../../lib/ads';
+import { inlineItalics } from '../../lib/text';
 
 export async function getStaticPaths() {
   const ads = await getCollection('ads');
@@ -30,11 +31,11 @@ const more = moreTag ? others.filter((a) => a.data.tags.includes(moreTag)).slice
 
 const noteSubject = `About your ad: ${d.title}`;
 const noteBody = [
-  `Hello${d.advertiser ? ` ${d.advertiser} team` : ''},`,
+  `Hello${d.advertiser && d.advertiser !== 'Unknown' ? ` ${d.advertiser} team` : ''},`,
   '',
   `I saw your ad "${d.title}"${d.location ? ` in ${d.location}` : ''}.`,
   '',
-  d.posterComment ?? '',
+  (d.posterComment ?? '').replace(/\*/g, ''),
   '',
   'Thanks,',
 ].join('\n');
@@ -60,7 +61,8 @@ const mailto = `mailto:?subject=${encodeURIComponent(noteSubject)}&body=${encode
 
     <div class="ad-story">
       <div class="ad-text">
-        {d.posterComment && <p class="comment">{d.posterComment}</p>}
+        {d.posterComment && <p class="comment" set:html={inlineItalics(d.posterComment)} />}
+        {d.link && <p class="ad-link"><a href={d.link} rel="noopener noreferrer nofollow">{d.linkLabel ?? 'More about this ad'} →</a></p>}
         {d.ownerComment && <p class="comment comment-owner"><span>Editor's note:</span> {d.ownerComment}</p>}
         {hasBody && <div class="notes"><Content /></div>}
         {d.tags.length > 0 && (
