@@ -3,7 +3,8 @@ title: "Someone Somewhere"
 image: /ads/whatsapp-someone-somewhere.jpg
 imageAlt: "Tall WhatsApp screen on One Times Square: 'Someone, somewhere loves a good' followed by a WhatsApp chat bubble reading 'ok random thought...'"
 verdict: good
-tags: [clever-copy, campaign]
+hall: fame
+tags: [clever-copy, campaign, nyc, times-square]
 summary: "Catchy, creative, and pretttttty coool"
 location: "One Times Square, NYC"
 advertiser: "WhatsApp"
