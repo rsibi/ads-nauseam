@@ -14,8 +14,9 @@ const d = ad.data;
 const { Content } = await render(ad);
 const hasBody = Boolean(ad.body?.trim());
 const { width, height } = await imageSize(d.image);
-// Tall ads (bus shelters, kiosks) get photo-left / story-right; wide ones get one column.
-const tall = height / width > 1.1;
+// Most photos get photo-left / story-right. Only true panoramas (wider than 1.6:1)
+// get the one-column layout, where the photo spans the full page width.
+const tall = width / height < 1.6;
 
 const facts = [
   ['Advertiser', d.advertiser],
@@ -30,7 +31,7 @@ const facts = [
 // "More #tag": other ads sharing this ad's first tag that has any.
 const others = (await getAds()).filter((a) => a.id !== ad.id);
 const moreTag = d.tags.find((t) => others.some((a) => a.data.tags.includes(t)));
-const more = moreTag ? others.filter((a) => a.data.tags.includes(moreTag)).slice(0, 3) : [];
+const more = moreTag ? others.filter((a) => a.data.tags.includes(moreTag)).slice(0, 4) : [];
 
 const noteSubject = `About your ad: ${d.title}`;
 const noteBody = [
@@ -55,12 +56,11 @@ const mailto = `mailto:?subject=${encodeURIComponent(noteSubject)}&body=${encode
 
     <figure class="ad-photo">
       <img src={d.image} alt={d.imageAlt} width={width} height={height} />
-      {facts.length > 0 && (
-        <dl class="facts">
-          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-      )}
     </figure>
+
+    <dl class="facts">
+      {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
 
     <div class="ad-story">
       <div class="ad-text">
