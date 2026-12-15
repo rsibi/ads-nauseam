@@ -23,11 +23,12 @@ const ads = defineCollection({
     tags: z.array(z.string().regex(/^[a-z0-9-]+$/, 'tags must be lowercase-with-dashes')).default([]),
     // The short deck under the title on the ad's page.
     summary: z.string(),
-    location: z.string().optional(),
+    // These four always show under the photo. Write "Unknown" if you don't know.
+    location: z.string().min(1),
     spotted: z.coerce.date().optional(),
-    advertiser: z.string().optional(),
-    mediaOwner: z.string().optional(),
-    postedBy: z.string().optional(),
+    advertiser: z.string().min(1),
+    mediaOwner: z.string().min(1),
+    postedBy: z.string().min(1),
     posterComment: z.string().optional(),
     ownerComment: z.string().optional(),
   }),

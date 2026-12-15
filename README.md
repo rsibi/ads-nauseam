@@ -30,11 +30,11 @@ hall: shame               # optional: shame or fame, for the standouts only
 headline: "A punchier front-page line"   # optional, falls back to title
 tags: [food-drink, too-much-text]   # lowercase-with-dashes
 summary: "The short deck under the title on the ad page."
-location: "A40, westbound"          # optional
+location: "A40, westbound"          # required ("Unknown" if not known)
 spotted: 2026-12-13                 # optional
-advertiser: "Burger Co"             # optional
-mediaOwner: "Some Outdoor Co"       # optional
-postedBy: "Alex"                    # optional
+advertiser: "Burger Co"             # required ("Unknown" if not known)
+mediaOwner: "Some Outdoor Co"       # required ("Unknown" if not known)
+postedBy: "Alex"                    # required
 posterComment: "What the person who spotted it thinks."  # optional
 ownerComment: "Your own note."      # optional
 ---

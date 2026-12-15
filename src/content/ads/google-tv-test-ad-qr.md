@@ -6,6 +6,7 @@ verdict: bad
 tags: [sneaky]
 summary: "Come on now, scan the QR. You know you want to."
 location: "CTV, Google TV home screen"
+advertiser: "Unknown"
 mediaOwner: "Google TV"
 postedBy: "Sibi"
 spotted: 2026-12-15
