@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serve the built static site from dist/.
+// No Worker code runs; Cloudflare just hosts the files (and applies public/_headers).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ads-nauseam",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

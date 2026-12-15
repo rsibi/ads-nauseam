@@ -54,14 +54,16 @@ npm run dev      # http://localhost:4321
 npm run build    # builds the site into dist/
 ```
 
-## Put it online with Cloudflare Pages
+## Put it online with Cloudflare
 
-1. In the Cloudflare dashboard go to **Workers & Pages → Create → Pages → Connect to Git**.
-2. Pick the `ads-nauseam` repository and the branch to publish.
-3. Build settings:
-   - **Framework preset:** Astro
+1. In the Cloudflare dashboard go to **Workers & Pages → Create → Import a repository**, and pick `rsibi/ads-nauseam`.
+2. Fill in the setup screen:
+   - **Project name:** `ads-nauseam` (must match `name` in `wrangler.jsonc`)
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. Save and deploy. You get a `*.pages.dev` address; a custom domain can be added later under **Custom domains**.
+   - **Deploy command:** `npx wrangler deploy`
+   - **Preview command:** `npx wrangler versions upload` (or leave the default)
+   - **Enable Preview builds:** on, so other branches get their own preview link.
+   - **Protect with Cloudflare Access:** off for a public site; on if only you (or your company) should see it for now.
+3. Click **Deploy**. You get a `*.workers.dev` address; a custom domain can be added later under **Settings → Domains & Routes**.
 
-The Node version comes from `.node-version` in this repo, so nothing else needs setting. Every push to the chosen branch redeploys; pushes to other branches get their own preview URLs.
+`wrangler.jsonc` tells Cloudflare to serve the built `dist/` folder as a static site. The Node version comes from `.node-version`. Every push to `main` redeploys.
