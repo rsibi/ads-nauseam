@@ -1,0 +1,13 @@
+---
+title: "Stop hiring humans"
+headline: "Stop hiring humans. AI employees are here."
+image: /ads/artisan-stop-hiring-humans.jpg
+imageAlt: "Tall purple digital billboard on One Times Square: 'Stop hiring humans' above an AI-generated woman's face with closed eyes, then 'AI employees are here' and artisan.co"
+verdict: bad
+tags: [ai]
+summary: "Scary at 9 AM and this was one of the early AI billboards in NYC"
+location: "One Times Square, New York"
+advertiser: "Artisan (artisan.co)"
+postedBy: "Sibi"
+posterComment: "It's not fun to watch this when walking to work in the morning. It's especially not fun when that humanoid thing blinks!"
+---
