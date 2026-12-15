@@ -11,5 +11,5 @@ location: "Los Angeles"
 advertiser: "Children's Hospital Los Angeles"
 mediaOwner: "Outfront (likely)"
 postedBy: "Nathan P"
-posterComment: "\Example of bad / unclear advertising. Top five in the world, but top 10 in the country? On the bottom right they clear up it's for two different ranking systems, but still, when you're driving by, that's not gonna be clear at all, and just doesn't make sense"
+posterComment: "Example of bad / unclear advertising. Top five in the world, but top 10 in the country? On the bottom right they clear up it's for two different ranking systems, but still, when you're driving by, that's not gonna be clear at all, and just doesn't make sense"
 ---
