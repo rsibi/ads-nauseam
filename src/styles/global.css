@@ -46,7 +46,6 @@ main { padding-top: 24px; }
 .story img { width: 100%; }
 .story a:hover .story-head { text-decoration: underline; }
 .hall { font-weight: 900; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
-.hall-shame { color: var(--red); }
 .hall-fame { color: var(--green); }
 .story-head { font-weight: 800; font-size: 16px; line-height: 1.2; }
 .story-meta { font-size: 12px; color: var(--muted); }
@@ -88,7 +87,6 @@ main { padding-top: 24px; }
 .facts { grid-area: facts; }
 .more { grid-area: more; }
 .badge { font-weight: 900; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fff; padding: 3px 8px; }
-.badge-shame { background: var(--red); }
 .badge-fame { background: var(--green); }
 .ad h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: .98; text-transform: uppercase; }
 .ad-tall h1 { font-size: clamp(44px, 5vw, 64px); }

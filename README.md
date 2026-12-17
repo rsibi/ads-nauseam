@@ -9,7 +9,7 @@ src/content/ads/        one .md file per ad (the file name becomes the URL)
 public/ads/             the ad images
 src/pages/index.astro   the front page (3-column wall)
 src/pages/tags/         the Index page with tag filters
-src/pages/hall-of-*.astro  Hall of Shame / Hall of Fame
+src/pages/hall-of-fame.astro  Hall of Fame
 src/pages/ads/[id].astro  the page for a single ad (tall photos get a side-by-side layout automatically)
 src/styles/global.css   all the styling
 public/_headers         security headers for Cloudflare Pages
@@ -25,8 +25,8 @@ public/_headers         security headers for Cloudflare Pages
 title: "Bigger Than Your Problems"
 image: /ads/big-burger.jpg
 imageAlt: "Billboard of a huge burger next to a motorway"
-verdict: bad              # good or bad
-hall: shame               # optional: shame or fame, for the standouts only
+verdict: good             # good or bad
+hall: fame                # optional: only for the standouts
 headline: "A punchier front-page line"   # optional, falls back to title
 tags: [food-drink, too-much-text]   # lowercase-with-dashes
 summary: "The short deck under the title on the ad page."

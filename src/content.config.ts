@@ -15,8 +15,8 @@ const ads = defineCollection({
     }),
     imageAlt: z.string(),
     verdict: z.enum(['good', 'bad']),
-    // Optional: put the ad in the Hall of Shame or Hall of Fame (only the standouts).
-    hall: z.enum(['shame', 'fame']).optional(),
+    // Optional: put the ad in the Hall of Fame (only the standouts).
+    hall: z.enum(['fame']).optional(),
     // Optional punchier line for the front page; falls back to the title.
     headline: z.string().optional(),
     // Lowercase words joined by dashes, e.g. "too-much-text".

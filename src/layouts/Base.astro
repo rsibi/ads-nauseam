@@ -8,7 +8,7 @@ import '@fontsource/libre-caslon-text/latin-400.css';
 import '@fontsource/libre-caslon-text/latin-400-italic.css';
 import '../styles/global.css';
 
-type Section = 'front' | 'index' | 'shame' | 'fame' | 'tip' | null;
+type Section = 'front' | 'index' | 'fame' | 'tip' | null;
 interface Props {
   title?: string;
   description?: string;
@@ -19,7 +19,6 @@ const fullTitle = title ? `${title} · Ads Nauseam` : 'Ads Nauseam';
 const tabs: { id: Section; href: string; label: string }[] = [
   { id: 'front', href: '/', label: 'Front page' },
   { id: 'index', href: '/tags/', label: 'Index' },
-  { id: 'shame', href: '/hall-of-shame/', label: 'Hall of Shame' },
   { id: 'fame', href: '/hall-of-fame/', label: 'Hall of Fame' },
 ];
 ---

@@ -22,4 +22,4 @@ export async function imageSize(src: string): Promise<{ width: number; height: n
   return { width, height };
 }
 
-export const hallLabel = { shame: 'Hall of Shame', fame: 'Hall of Fame' } as const;
+export const hallLabel = { fame: 'Hall of Fame' } as const;
