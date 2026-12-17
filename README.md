@@ -74,3 +74,20 @@ npm run build    # builds the site into dist/
 3. Click **Deploy**. You get a `*.workers.dev` address; a custom domain can be added later under **Settings → Domains & Routes**.
 
 `wrangler.jsonc` tells Cloudflare to serve the built `dist/` folder as a static site. The Node version comes from `.node-version`. Every push to `main` redeploys.
+
+## Tips from visitors
+
+The **Tip us off** page (`/tip/`) lets anyone send a photo, where they saw it, what they think, and optionally tick a problem (typo, screen out, damaged, outdated, other). A ticked problem marks the tip `"needsFixing": true`.
+
+Tips never appear on the site by themselves. Each one is saved privately in the R2 bucket `ads-nauseam-tips` under `pending/<date-and-id>/`, as `photo.jpg` (or png/webp/heic) plus `tip.json`. To review: Cloudflare dashboard → R2 → `ads-nauseam-tips` → `pending/`. If you like one, add it as an ad (see above) and delete the folder.
+
+The code is `worker/index.js` (the only server code) and `src/pages/tip/`.
+
+### One-time setup
+
+1. **R2 bucket.** Cloudflare dashboard → R2 → Create bucket → name it `ads-nauseam-tips`. Keep it private (no public access).
+2. **Turnstile (spam check).** Cloudflare dashboard → Turnstile → Add widget. Add your site's hostname (e.g. `ads-nauseam.<you>.workers.dev`, plus any custom domain). Mode: Managed.
+3. Put the **site key** in `src/config.ts` (`TURNSTILE_SITE_KEY`).
+4. Put the **secret key** in Workers → ads-nauseam → Settings → Variables and Secrets → Add → type *Secret*, name `TURNSTILE_SECRET`.
+
+Until steps 3 and 4 are done, every tip is rejected with "spam check failed". Nothing is saved.

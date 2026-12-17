@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TURNSTILE_SITE_KEY } from '../../config';
+
+const problems = [
+  ['typo', 'Typo'],
+  ['screen-out', 'Screen out'],
+  ['damaged', 'Damaged'],
+  ['outdated', 'Outdated'],
+  ['other', 'Other'],
+];
+---
+<Base section="tip" title="Share an ad or report a problem">
+  <div class="tip">
+    <div class="tip-intro">
+      <p class="kicker">Tip us off</p>
+      <h1 class="section-title">Share an ad or report a problem</h1>
+      <div class="tip-kinds">
+        <div><b>Share an ad</b>Brilliant, baffling or just bad. Tell us what you think.</div>
+        <div><b>Report a problem</b>Typo, dead screen, torn poster or out of date. We'll flag it to the owner.</div>
+      </div>
+    </div>
+
+    <form id="form" class="tip-form" method="post" action="/api/tip" enctype="multipart/form-data">
+      <p class="tip-error" id="tip-error" role="alert" hidden></p>
+
+      <label class="drop">
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required />
+        <span class="drop-big">Add a photo</span>
+        <span class="drop-hint" data-file-label>Tap to take one or choose from your library</span>
+        <small>JPG or PNG, up to 10 MB</small>
+      </label>
+
+      <div class="field">
+        <label for="where">Where did you see it?</label>
+        <input id="where" name="where" required maxlength="200" placeholder="e.g. NJ Turnpike, near exit 16" />
+      </div>
+
+      <div class="field">
+        <label for="take">What do you think of it? <span class="opt">(optional)</span></label>
+        <textarea id="take" name="take" maxlength="1000" placeholder="Love it, hate it, or what's wrong with it"></textarea>
+      </div>
+
+      <fieldset class="fix">
+        <legend>Is something broken that the owner should fix? <span class="opt">(optional)</span></legend>
+        <p class="fix-sub">Tick one if it needs fixing. Leave blank if you just want to share the ad.</p>
+        <div class="picks">
+          {problems.map(([value, label]) => (
+            <label class="pick"><input type="radio" name="problem" value={value} /><span>{label}</span></label>
+          ))}
+        </div>
+        <p class="fix-flag"><b>Marked as needs fixing.</b> We'll pass it on to whoever runs the billboard.</p>
+      </fieldset>
+
+      <div class="field">
+        <label for="name">Your name <span class="opt">(optional)</span></label>
+        <input id="name" name="name" maxlength="80" placeholder="So we can credit you" />
+      </div>
+
+      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="light"></div>
+
+      <button type="submit" class="btn send"><span class="send-share">Send it in</span><span class="send-report">Send report</span></button>
+      <p class="fine">We look at every photo before anything goes on the site.</p>
+    </form>
+  </div>
+</Base>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="../../scripts/tip.ts"></script>

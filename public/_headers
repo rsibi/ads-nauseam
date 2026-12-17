@@ -1,4 +1,4 @@
-# Security headers for Cloudflare Pages (applied to every page).
+# Security headers for every page.
 # When images move to R2, add that domain to img-src, e.g.
 #   img-src 'self' https://images.example.com
 /*
@@ -7,6 +7,12 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Frame-Options: DENY
+
+# The tip page also loads Cloudflare Turnstile (the spam check), so it gets the
+# same policy plus challenges.cloudflare.com for its script and frame.
+/tip/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # Built JS/CSS files have a content hash in their name, so they can be cached forever.
 /_astro/*

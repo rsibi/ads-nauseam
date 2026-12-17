@@ -128,3 +128,47 @@ main { padding-top: 24px; }
 .more-grid span { line-height: 1.25; }
 .ad-link { margin: 0; font-weight: 800; font-size: 14px; }
 .ad-link a { color: var(--ink); }
+
+/* Tip page: intro on the left, form on the right (stacks on phones). */
+.kicker { font: 900 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
+.tip { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.tip .section-title { font-size: clamp(40px, 5.2vw, 64px); line-height: .98; }
+.tip-kinds { display: grid; gap: 12px; margin-top: 18px; }
+.tip-kinds div { border: 2px solid var(--ink); padding: 12px; font-size: 15px; line-height: 1.35; }
+.tip-kinds b { display: block; font: 900 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.tip-form { border-left: 1px solid var(--rule); padding-left: 56px; }
+@media (max-width: 860px) {
+  .tip { grid-template-columns: 1fr; gap: 20px; }
+  .tip-form { border: 0; padding: 0; }
+  .tip-kinds { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+.drop { position: relative; border: 3px dashed var(--ink); background: #e9e3d6; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; font-weight: 800; cursor: pointer; }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.drop:focus-within { outline: 3px solid var(--red); outline-offset: 2px; }
+.drop-big { font-family: var(--display); font-weight: 400; font-size: 34px; text-transform: uppercase; line-height: 1; }
+.drop small { font-weight: 400; color: var(--muted); font-size: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.field label { font: 800 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.field input, .field textarea { font: 16px var(--sans); padding: 12px; border: 2px solid var(--ink); background: #fff; border-radius: 0; width: 100%; color: var(--ink); }
+.field textarea { min-height: 96px; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: 3px solid var(--red); outline-offset: 1px; }
+.opt { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.fix { margin: 22px 0 0; border: 0; border-top: 2px solid var(--ink); padding: 14px 0 0; }
+.fix legend { float: left; width: 100%; padding: 0; font-weight: 800; font-size: 17px; }
+.fix-sub { clear: both; color: var(--muted); font-size: 14px; margin: 2px 0 10px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { position: relative; cursor: pointer; }
+.pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pick span { display: block; border: 2px solid var(--ink); padding: 8px 12px; min-height: 40px; font: 800 13px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+.pick input:checked + span { background: var(--red); border-color: var(--red); color: #fff; }
+.pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.fix-flag { display: none; margin: 12px 0 0; background: #fde8eb; border-left: 4px solid var(--red); padding: 10px 12px; font-size: 14px; }
+.fix:has(input:checked) .fix-flag { display: block; }
+.cf-turnstile { margin-top: 20px; min-height: 65px; }
+.send { margin-top: 16px; width: 100%; font-size: 16px; padding: 14px; }
+.send .send-report { display: none; }
+.tip-form:has(.fix input:checked) .send .send-share { display: none; }
+.tip-form:has(.fix input:checked) .send .send-report { display: inline; }
+.send.sending { opacity: .6; cursor: wait; }
+.fine { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.tip-error { background: var(--red); color: #fff; font-weight: 800; padding: 12px 14px; margin: 0 0 16px; }
