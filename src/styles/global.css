@@ -131,14 +131,14 @@ main { padding-top: 24px; }
 
 /* Tip page: intro on the left, form on the right (stacks on phones). */
 .kicker { font: 900 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
-.tip { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
-.tip .section-title { font-size: clamp(40px, 5.2vw, 64px); line-height: .98; }
+.tip-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.tip-page .section-title { font-size: clamp(40px, 5.2vw, 64px); line-height: .98; }
 .tip-kinds { display: grid; gap: 12px; margin-top: 18px; }
 .tip-kinds div { border: 2px solid var(--ink); padding: 12px; font-size: 15px; line-height: 1.35; }
 .tip-kinds b { display: block; font: 900 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
 .tip-form { border-left: 1px solid var(--rule); padding-left: 56px; }
 @media (max-width: 860px) {
-  .tip { grid-template-columns: 1fr; gap: 20px; }
+  .tip-page { grid-template-columns: 1fr; gap: 20px; }
   .tip-form { border: 0; padding: 0; }
   .tip-kinds { grid-template-columns: 1fr 1fr; gap: 10px; }
 }
