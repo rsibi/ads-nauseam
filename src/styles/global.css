@@ -130,7 +130,6 @@ main { padding-top: 24px; }
 .ad-link a { color: var(--ink); }
 
 /* Tip page: intro on the left, form on the right (stacks on phones). */
-.kicker { font: 900 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
 .tip-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
 .tip-page .section-title { font-size: clamp(40px, 5.2vw, 64px); line-height: .98; }
 .tip-kinds { display: grid; gap: 12px; margin-top: 18px; }
@@ -164,7 +163,8 @@ main { padding-top: 24px; }
 .pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 .fix-flag { display: none; margin: 12px 0 0; background: #fde8eb; border-left: 4px solid var(--red); padding: 10px 12px; font-size: 14px; }
 .fix:has(input:checked) .fix-flag { display: block; }
-.cf-turnstile { margin-top: 20px; min-height: 65px; }
+.cf-turnstile { margin-top: 20px; min-height: 65px; width: 100%; }
+.tip-lede { margin: 12px 0 0; font-size: 17px; color: var(--muted); }
 .send { margin-top: 16px; width: 100%; font-size: 16px; padding: 14px; }
 .send .send-report { display: none; }
 .tip-form:has(.fix input:checked) .send .send-share { display: none; }

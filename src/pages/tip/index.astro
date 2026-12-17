@@ -13,8 +13,8 @@ const problems = [
 <Base section="tip" title="Share an ad or report a problem">
   <div class="tip-page">
     <div class="tip-intro">
-      <p class="kicker">Tip us off</p>
       <h1 class="section-title">Share an ad or report a problem</h1>
+      <p class="tip-lede">We look at every photo before anything goes on the site.</p>
       <div class="tip-kinds">
         <div><b>Share an ad</b>Brilliant, baffling or just bad. Tell us what you think.</div>
         <div><b>Report a problem</b>Typo, dead screen, torn poster or out of date. We'll flag it to the owner.</div>
@@ -57,10 +57,9 @@ const problems = [
         <input id="name" name="name" maxlength="80" placeholder="So we can credit you" />
       </div>
 
-      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="light"></div>
+      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="light" data-size="flexible"></div>
 
       <button type="submit" class="btn send"><span class="send-share">Send it in</span><span class="send-report">Send report</span></button>
-      <p class="fine">We look at every photo before anything goes on the site.</p>
     </form>
   </div>
 </Base>
