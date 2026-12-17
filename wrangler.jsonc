@@ -15,7 +15,15 @@
   // Private bucket for incoming tips. Create it once in the Cloudflare dashboard (R2 → Create bucket).
   "r2_buckets": [
     { "binding": "TIPS", "bucket_name": "ads-nauseam-tips" }
-  ]
+  ],
+  // Preview builds (any branch other than main) need their own copy of the bindings.
+  // They point at the same bucket, but previews can't actually save tips: the spam
+  // check only works on the live site's address, so every preview tip is turned away.
+  "previews": {
+    "r2_buckets": [
+      { "binding": "TIPS", "bucket_name": "ads-nauseam-tips" }
+    ]
+  }
   // The Turnstile secret is NOT stored here. Add it in the dashboard:
   // Worker → Settings → Variables and Secrets → add secret TURNSTILE_SECRET.
 }
