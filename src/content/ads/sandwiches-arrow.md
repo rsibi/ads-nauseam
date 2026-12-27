@@ -6,7 +6,7 @@ verdict: good
 tags: [clear, food-drink, nyc]
 summary: "Performance marketing using billboards is here. Last touch attribution for the win."
 location: "14th Street and 5th Ave, New York"
-advertiser: "Counter Service"
+advertiser: "Unknown"
 mediaOwner: "Unknown"
 postedBy: "Sibi"
 spotted: 2026-12-24
