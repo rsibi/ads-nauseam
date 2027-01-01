@@ -254,6 +254,19 @@ async function remove(env, body) {
   return json({ ok: true });
 }
 
+const TYPE_BY_ENDING = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', svg: 'image/svg+xml' };
+
+/** A published photo straight from the repository, for the minute or two before the site has it. */
+async function sitePhoto(env, name) {
+  const type = /^[\w-]+(\.[\w-]+)*$/.test(name) && TYPE_BY_ENDING[name.split('.').pop().toLowerCase()];
+  if (!type) return new Response('Not found', { status: 404 });
+  const res = await fetch(`${env.GITHUB_API ?? 'https://api.github.com'}/repos/${env.GITHUB_REPO}/contents/public/ads/${name}?ref=${env.GITHUB_BRANCH}`, {
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw+json', 'User-Agent': 'ads-nauseam-admin' },
+  });
+  if (!res.ok) return new Response('Not found', { status: 404 });
+  return new Response(res.body, { headers: { 'Content-Type': type } });
+}
+
 async function photo(env, id) {
   const { objects } = await env.TIPS.list({ prefix: `pending/${tipId(id)}/photo.` });
   const file = objects[0] && await env.TIPS.get(objects[0].key);
@@ -271,6 +284,7 @@ async function route(request, env) {
   if (request.method === 'GET' && FONTS[url.pathname]) return new Response(FONTS[url.pathname], { headers: { 'Content-Type': 'font/woff2' } });
   if (at === 'GET /api/state') return state(env);
   if (request.method === 'GET' && url.pathname.startsWith('/photo/')) return photo(env, url.pathname.slice(7));
+  if (request.method === 'GET' && url.pathname.startsWith('/site-photo/')) return sitePhoto(env, url.pathname.slice(12));
   if (request.method === 'POST') {
     // Only our own page may make changes.
     if (request.headers.get('Origin') !== url.origin) return json({ error: 'Forbidden' }, 403);

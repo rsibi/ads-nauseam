@@ -123,6 +123,13 @@ function fromTip(t) {
     d: { title: '', problem: t.problem ?? '', location: t.where, mediaOwner: '', by: t.name ?? '', note: '', verdict: 'good', summary: '', advertiser: '', tags: '', comment: t.take ?? '', alt: '', dates: { reported: day(got) } },
   };
 }
+/** The site takes a minute or two to rebuild, so until then get the photo from the repository. */
+function imgFallback(i) {
+  return (e) => {
+    const ads = `${S.site}/ads/`, src = e.target.src;
+    if (src.startsWith(ads)) e.target.src = i.img = `/site-photo/${src.slice(ads.length)}`;
+  };
+}
 function fromFile(f, old) {
   const x = f.data, date = (v) => (v ? String(v).slice(0, 10) : '');
   const d = f.kind === 'fix'
@@ -270,7 +277,7 @@ function tagOf(i) {
 function line(i) {
   const sub = i.kind === 'new' ? `${i.by} · ${i.when}` : i.kind === 'ad' ? i.d.location : `${STEPS[stepAt(i)]?.[1]} · ${nice(i.d.dates[STEPS[stepAt(i)]?.[0]])}`;
   return h('button', { type: 'button', class: 'item', 'aria-pressed': String(i.key === S.sel), onclick: () => { S.sel = i.key; S.mail = false; say(); draw(); $('panes').classList.add('open'); if (innerWidth <= 860) scrollTo(0, 0); } },
-    h('img', { src: i.img, alt: '', loading: 'lazy' }),
+    h('img', { src: i.img, alt: '', loading: 'lazy', onerror: imgFallback(i) }),
     h('span', null, tagOf(i), h('b', null, i.kind === 'new' ? i.where : i.d.title), h('span', { class: 'meta' }, sub)));
 }
 function draw() {
@@ -282,7 +289,7 @@ function draw() {
   $('detail').replaceChildren(...(i ? [
     h('button', { type: 'button', class: 'link back', onclick: () => { $('panes').classList.remove('open'); say(); } }, 'Back to the list'),
     h('div', { class: 'two' },
-      h('div', { class: 'stack' }, h('img', { class: 'big', src: i.img, alt: 'Photo of this ad' }),
+      h('div', { class: 'stack' }, h('img', { class: 'big', src: i.img, alt: 'Photo of this ad', onerror: imgFallback(i) }),
         i.kind === 'new' && h('div', { class: 'stack tight' }, tagOf(i), i.said && h('p', { class: 'quote' }, `“${i.said}”`), h('span', { class: 'meta' }, i.where, h('br'), `Sent by ${i.by}, ${i.when}`))),
       h('div', { class: 'stack' }, i.kind === 'new' ? reviewer(i) : editor(i)))] : []));
 }
