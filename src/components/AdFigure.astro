@@ -1,5 +1,5 @@
 ---
-import { hallLabel, imageSize, type Ad } from '../lib/ads';
+import { fixLabel, hallLabel, imageSize, type Ad } from '../lib/ads';
 
 interface Props { ad: Ad; eager?: boolean }
 const { ad, eager = false } = Astro.props;
@@ -15,4 +15,5 @@ const meta = [d.location, d.tags[0] && `#${d.tags[0]}`].filter(Boolean).join(' Â
     <span class="story-head">{d.headline ?? d.title}</span>
     {meta && <span class="story-meta">{meta}</span>}
   </a>
+  {ad.fix && <a class={`story-fix fix-${ad.fix}`} href={`/fix-it/#${ad.id}`}>{fixLabel[ad.fix]} <span>Â· See progress</span></a>}
 </figure>

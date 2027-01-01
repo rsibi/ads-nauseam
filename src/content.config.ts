@@ -61,6 +61,18 @@ const fixes = defineCollection({
     fixed: z.coerce.date().optional(),
     // Optional. Shows in a small box; leave it out and there is no box.
     editorsNote: z.string().optional(),
+    // Optional. Add this to also run it on the front page, as a Bad ad with its own
+    // page at /ads/<file-name>/. Leave it out and it stays on the Fix-it desk only.
+    frontPage: z.object({
+      // Falls back to the title above.
+      title: z.string().optional(),
+      summary: z.string().min(1),
+      // Your commentary for its page; falls back to the editor's note.
+      take: z.string().optional(),
+      advertiser: z.string().min(1).default('Unknown'),
+      tags: z.array(z.string().regex(/^[a-z0-9-]+$/, 'tags must be lowercase-with-dashes')).default([]),
+      added: z.coerce.date(),
+    }).optional(),
   }).refine((d) => {
     const dates = [d.reported, d.notified, d.acknowledged, d.fixed].filter((v) => v !== undefined);
     return dates.every((v, i) => i === 0 || v >= dates[i - 1]);

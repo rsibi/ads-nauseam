@@ -70,8 +70,17 @@ notified: 2026-12-29            # optional: add when you've told the vendor
 acknowledged: 2026-12-30        # optional: add when they reply
 fixed: 2027-01-04               # optional: add when it's fixed
 editorsNote: "Your comment."    # optional: leave out for no box
+frontPage:                      # optional: also run it on the front page, as a Bad ad
+  title: "Grand, but not opening"   # optional, falls back to the title above
+  summary: "The line under the headline."
+  take: "Your commentary."          # optional, falls back to the editor's note
+  advertiser: "Mattress Co"         # optional
+  tags: [typo]                      # optional
+  added: 2026-12-28T09:30:00Z       # when it went on the front page
 ---
 ```
+
+Without `frontPage` it shows on the Fix-it desk only. With it, it also gets a page at `/ads/grand-opneing/` and a "Needs fixing" label that links to the desk and turns to "Fixed" by itself.
 
 To move a tip along, add the next date. The page works out the status, the filter counts and the number of days.
 

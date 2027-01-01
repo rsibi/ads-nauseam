@@ -9,7 +9,7 @@ const rows = fixes.map(({ data: d }, i) => {
   const at = statusIndex(fixes[i]);
   // Open tips count up to today; the script below redoes this in the visitor's browser.
   const days = Math.max(0, Math.floor(((d.fixed?.getTime() ?? Date.now()) - d.reported.getTime()) / 86400000));
-  return { d, at, status: STEPS[at].id, age: `${d.fixed ? 'Fixed in' : 'Open for'} ${days} ${days === 1 ? 'day' : 'days'}` };
+  return { id: fixes[i].id, d, at, status: STEPS[at].id, age: `${d.fixed ? 'Fixed in' : 'Open for'} ${days} ${days === 1 ? 'day' : 'days'}` };
 });
 ---
 <Base section="fix" title="Fix-it desk" description="Broken billboards, sent in by readers and followed up until they're fixed.">
@@ -28,14 +28,15 @@ const rows = fixes.map(({ data: d }, i) => {
     </div>
   </section>
   <section class="fix-list" aria-label="Broken ads, newest first">
-    {rows.map(({ d, at, status, age }) => (
-      <article class:list={['fix-row', { 'is-fixed': status === 'fixed' }]} data-status={status} data-problem={d.problem}>
+    {rows.map(({ id, d, at, status, age }) => (
+      <article id={id} class:list={['fix-row', { 'is-fixed': status === 'fixed' }]} data-status={status} data-problem={d.problem}>
         <img class="fix-photo" src={d.image} alt={d.imageAlt} loading="lazy" />
         <div class="fix-text">
           <p class="fix-kicker">{PROBLEMS[d.problem]} · <span data-open-since={d.fixed ? undefined : iso(d.reported)}>{age}</span></p>
           <h2>{d.title}</h2>
           <p>{d.location}. Run by {d.mediaOwner}.</p>
           <p>Spotted by {d.spottedBy}</p>
+          {d.frontPage && <p><a href={`/ads/${id}/`}>Read the story</a></p>}
         </div>
         {d.editorsNote && <div class="fix-note"><b>Editor’s note</b>{d.editorsNote}</div>}
         <ol class="fix-steps" aria-label="Progress">

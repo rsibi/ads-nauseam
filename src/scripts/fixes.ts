@@ -32,7 +32,7 @@ function render() {
   if (status !== 'all') next.set('status', status);
   if (problem !== 'all') next.set('problem', problem);
   const qs = next.toString();
-  history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  history.replaceState(null, '', (qs ? `?${qs}` : location.pathname) + location.hash);
 }
 for (const b of statusBtns) b.addEventListener('click', () => { status = b.dataset.statusBtn!; render(); });
 for (const b of problemBtns) b.addEventListener('click', () => { problem = b.dataset.problemBtn!; render(); });

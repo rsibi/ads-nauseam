@@ -127,6 +127,12 @@ function clean(kind, d) {
   if (kind === 'fix') {
     if (!PROBLEMS.includes(d.problem)) throw new Problem('Pick what the problem is.');
     const out = { title, problem: d.problem, location, mediaOwner, spottedBy: by, editorsNote: str(d.note, 1000) || undefined };
+    // Left undefined when it's for the desk only, which takes it off the front page.
+    if (d.front) out.frontPage = {
+      title: str(d.frontTitle, 200) || undefined, summary: need(d.summary, 300, 'The short summary'), take: str(d.take, 3000) || undefined,
+      advertiser: str(d.advertiser, 120) || 'Unknown', tags: tagList(d.tags),
+    };
+    else out.frontPage = undefined;
     let last = '';
     for (const s of STEPS) {
       const v = str(d.dates?.[s], 10);
@@ -138,14 +144,16 @@ function clean(kind, d) {
     if (!out.reported) throw new Problem('The reported date is missing.');
     return out;
   }
-  const tags = [...new Set(str(d.tags, 300).split(',').map(slug).filter(Boolean))];
   return {
-    title, verdict: d.verdict === 'bad' ? 'bad' : 'good', tags,
+    title, verdict: d.verdict === 'bad' ? 'bad' : 'good', tags: tagList(d.tags),
     summary: need(d.summary, 300, 'The short summary'), location,
     advertiser: str(d.advertiser, 120) || 'Unknown', mediaOwner, postedBy: by,
     posterComment: str(d.comment, 1000) || undefined, ownerComment: str(d.note, 1000) || undefined,
   };
 }
+
+const tagList = (v) => [...new Set(str(v, 300).split(',').map(slug).filter(Boolean))];
+const now = () => new Date().toISOString().slice(0, 19) + 'Z';
 
 function slug(s) {
   return s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'’"“”]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
@@ -203,6 +211,7 @@ async function publish(env, form) {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Problem('The photo isn’t a JPG.');
   if (!(await env.TIPS.head(`pending/${id}/tip.json`))) throw new Problem('That tip has already been dealt with. Reload the page.', 409);
 
+  if (fields.frontPage) fields.frontPage.added = now();
   const taken = new Set((await readContent(env)).map((f) => f.id));
   const base = slug(fields.title) || 'tip';
   let name = base;
@@ -210,7 +219,7 @@ async function publish(env, form) {
 
   const image = { image: `/ads/${name}.jpg`, imageAlt: str(JSON.parse(form.get('data')).alt, 300) || `Photo of the ad at ${fields.location}` };
   const { title, ...others } = fields;
-  const doc = new Document({ title, ...image, ...others, ...(kind === 'ad' && { added: new Date().toISOString().slice(0, 19) + 'Z' }) });
+  const doc = new Document({ title, ...image, ...others, ...(kind === 'ad' && { added: now() }) });
   await commit(env, `${kind === 'fix' ? 'Add to the Fix-it desk' : 'Add ad'}: ${title}`, [
     { path: `${DIRS[kind]}/${name}.md`, text: join(doc, '\n') },
     { path: `public/ads/${name}.jpg`, base64: bytes.toBase64 ? bytes.toBase64() : btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')) },
@@ -234,6 +243,8 @@ async function save(env, body) {
   const { file } = await findFile(env, body);
   const fields = clean(file.kind, body.data ?? {});
   const { doc, rest } = split(file.text);
+  // Keep its place on the front page when it's already there.
+  if (fields.frontPage) fields.frontPage.added = doc.toJS().frontPage?.added ?? now();
   for (const [k, v] of Object.entries(fields)) {
     if (v === undefined) doc.delete(k);
     else if (JSON.stringify(doc.toJS()[k]) !== JSON.stringify(v)) doc.set(k, v);
