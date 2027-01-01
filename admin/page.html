@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Ads Nauseam</title>
+<style nonce="__NONCE__">
+@font-face { font-family: Anton; src: url(/fonts/anton.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Libre Franklin'; font-weight: 400; src: url(/fonts/sans400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Libre Franklin'; font-weight: 800; src: url(/fonts/sans800.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Libre Caslon Text'; src: url(/fonts/serif.woff2) format('woff2'); font-display: swap; }
+:root { --paper: #f1ede4; --ink: #111; --muted: #555; --rule: #11111155; --red: #c8102e; --green: #1d6b3a; --shade: #e4ddcc; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 'Libre Franklin', system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+a { color: var(--ink); } a:hover { color: var(--red); }
+img { display: block; width: 100%; object-fit: cover; background: var(--shade); }
+.page { max-width: 1280px; margin: 0 auto; padding: 0 48px 48px; }
+header { display: flex; align-items: center; gap: 16px; padding: 18px 0 14px; border-bottom: 6px double var(--ink); }
+.name { font: 32px/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
+.badge { background: var(--red); color: #fff; padding: 3px 8px; }
+header a { margin-left: auto; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.cap { font-weight: 800; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.red { color: var(--red); } .green { color: var(--green); }
+.meta { font-size: 14px; color: var(--muted); }
+button, .btn { font: 800 14px/1.5 'Libre Franklin', system-ui, sans-serif; color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 0; padding: 8px 14px; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .btn:hover { background: var(--shade); color: var(--ink); }
+button[aria-pressed=true], .go, .go:hover { background: var(--ink); color: var(--paper); }
+button:disabled { opacity: .5; cursor: default; }
+.link, .link:hover { border: 0; background: none; text-decoration: underline; padding: 8px 0; color: inherit; }
+:is(button, a, input, textarea):focus-visible { outline: 3px solid var(--red); outline-offset: 1px; }
+.tabs { padding: 20px 0; border-bottom: 2px solid var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { padding: 6px 12px; }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .seg button { padding: 8px 6px; } .seg button + button { margin-left: -2px; }
+.say { margin: 16px 0 0; background: var(--ink); color: var(--paper); padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-weight: 800; font-size: 14px; }
+.say.bad { background: var(--red); color: #fff; }
+.panes { display: grid; grid-template-columns: 400px minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
+.list { border-right: 1px solid var(--rule); }
+.item { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--rule); padding: 14px; font-weight: 400; align-items: center; }
+.item[aria-pressed=true] { background: var(--shade); color: var(--ink); }
+.item img, .big { aspect-ratio: 4 / 3; }
+.item b { display: block; font-weight: 800; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.detail { padding: 24px 0 32px 36px; }
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 18px; } .tight { gap: 6px; }
+.big { object-fit: contain; }
+.quote { margin: 0; font: 20px/1.45 'Libre Caslon Text', Georgia, serif; overflow-wrap: anywhere; white-space: pre-line; }
+label, .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 800; }
+label small { font-weight: 400; font-size: 13px; color: var(--muted); }
+input, textarea { font: 16px 'Libre Franklin', system-ui, sans-serif; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: 10px 12px; width: 100%; }
+textarea { resize: vertical; min-height: 84px; }
+.steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); font-size: 14px; }
+.steps li { display: flex; align-items: center; gap: 10px; min-height: 45px; border-bottom: 1px solid var(--rule); color: #5f5a50; }
+.steps li::before { content: ""; width: 12px; height: 12px; flex: none; background: #cfc8b8; }
+.steps .done { color: var(--ink); } .steps .done::before { background: var(--red); } .steps.fixed .done::before { background: var(--green); }
+.steps b { flex: 1; font-weight: 800; } .steps button { min-height: 36px; padding: 4px 12px; font-size: 13px; } .steps .link { padding: 4px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.back { display: none; }
+.none { padding: 24px 0; margin: 0; }
+@media (max-width: 860px) {
+  .page { padding: 0 16px 32px; }
+  .panes, .two { grid-template-columns: minmax(0, 1fr); }
+  .two { gap: 18px; }
+  .list { border: 0; } .item { padding: 14px 0; } .item[aria-pressed=true] { background: none; }
+  .detail { display: none; padding: 12px 0 24px; }
+  .open .list { display: none; } .open .detail { display: block; }
+  .back { display: inline-block; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header><span class="name">Ads Nauseam</span><span class="cap badge">Admin</span><a id="site" href="/">View site</a></header>
+  <main>
+    <div class="tabs chips" id="tabs" role="group" aria-label="Lists"></div>
+    <div class="say" id="say" role="status" hidden></div>
+    <div class="panes" id="panes"><div class="list" id="list"><p class="meta none">Loading…</p></div><div class="detail" id="detail"></div></div>
+  </main>
+</div>
+<script nonce="__NONCE__">
+'use strict';
+// Everything people typed into a tip is added as plain text, never as HTML.
+const PROBLEMS = { typo: 'Typo', 'screen-out': 'Screen out', damaged: 'Damaged', outdated: 'Outdated', other: 'Other' };
+const STEPS = [['reported', 'Reported'], ['notified', 'Vendor notified'], ['acknowledged', 'Vendor acknowledged'], ['fixed', 'Fixed']];
+const TABS = [['new', 'New tips'], ['fix', 'Fix-it desk'], ['ad', 'Published ads']];
+const DESTS = [['ad', 'Front page'], ['fix', 'Fix-it desk'], ['bin', 'Bin it']];
+const $ = (id) => document.getElementById(id);
+const S = { tab: 'new', sel: null, items: [], total: 0, busy: false, mail: false, site: '' };
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false));
+  return el;
+}
+const pad = (n) => String(n).padStart(2, '0');
+const day = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const nice = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+// ---------- Data ----------
+
+async function call(path, body) {
+  let res;
+  try {
+    res = await fetch(path, body === undefined ? {} : { method: 'POST', body: body instanceof FormData ? body : JSON.stringify(body) });
+  } catch { throw new Error('Couldn’t reach the server. If you’ve been away a while, reload the page to sign in again.'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Reload the page and try again.');
+  return data;
+}
+function fromTip(t) {
+  const got = new Date(t.receivedAt);
+  return {
+    kind: 'new', key: `new/${t.id}`, id: t.id, img: `/photo/${t.id}`, said: t.take, by: t.name || 'Anonymous', where: t.where, problem: t.problem,
+    when: got.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
+    dest: t.problem ? 'fix' : 'ad',
+    d: { title: '', problem: t.problem ?? '', location: t.where, mediaOwner: '', by: t.name ?? '', note: '', verdict: 'good', summary: '', advertiser: '', tags: '', comment: t.take ?? '', alt: '', dates: { reported: day(got) } },
+  };
+}
+function fromFile(f, old) {
+  const x = f.data, date = (v) => (v ? String(v).slice(0, 10) : '');
+  const d = f.kind === 'fix'
+    ? { title: x.title, problem: x.problem, location: x.location, mediaOwner: x.mediaOwner, by: x.spottedBy, note: x.editorsNote ?? '', dates: Object.fromEntries(STEPS.map(([s]) => [s, date(x[s])])) }
+    : { title: x.title, verdict: x.verdict, summary: x.summary, tags: (x.tags ?? []).join(', '), location: x.location, advertiser: x.advertiser, mediaOwner: x.mediaOwner, by: x.postedBy, comment: x.posterComment ?? '', note: x.ownerComment ?? '' };
+  const key = `${f.kind}/${f.id}`;
+  return { kind: f.kind, key, id: f.id, version: f.version, sort: f.kind === 'fix' ? date(x.reported) : String(x.added), d, was: JSON.stringify(d),
+    // A photo published a moment ago isn't on the site yet, so keep showing our own copy.
+    img: old?.img.startsWith('blob:') ? old.img : x.image.startsWith('/') ? S.site + x.image : x.image };
+}
+async function load() {
+  const data = await call('/api/state');
+  S.site = data.site; S.total = data.total;
+  $('site').href = data.site;
+  const old = new Map(S.items.map((i) => [i.key, i]));
+  const keep = (i) => (i.kind === 'new' || (old.get(i.key)?.version === i.version && dirty(old.get(i.key))) ? old.get(i.key) ?? i : i);
+  S.items = [...data.tips.map(fromTip), ...data.items.map((f) => fromFile(f, old.get(`${f.kind}/${f.id}`))).sort((a, b) => b.sort.localeCompare(a.sort))].map(keep);
+}
+const dirty = (i) => i.kind === 'new' ? Boolean(i.touched) : JSON.stringify(i.d) !== i.was;
+const inTab = () => S.items.filter((i) => i.kind === S.tab);
+const stepAt = (i) => STEPS.findLastIndex(([s]) => i.d.dates[s]);
+
+function say(text, { bad = false, undo } = {}) {
+  const box = $('say');
+  box.hidden = !text;
+  box.className = bad ? 'say bad' : 'say';
+  box.setAttribute('role', bad ? 'alert' : 'status');
+  box.replaceChildren(text ?? '', ...(undo ? [h('button', { type: 'button', class: 'link', onclick: undo }, 'Undo')] : []));
+}
+/** Run one change: buttons off, do it, reload the lists, say what happened. */
+async function act(work, done) {
+  if (S.busy) return;
+  S.busy = true; say('Working…'); draw();
+  try {
+    const result = await work();
+    await load();
+    const list = inTab();
+    if (!list.some((i) => i.key === S.sel)) { S.sel = list[0]?.key ?? null; $('panes').classList.remove('open'); }
+    say(result?.warning ?? done.text, { bad: Boolean(result?.warning), undo: done.undo });
+  } catch (e) { say(e.message, { bad: true }); }
+  S.busy = false; draw();
+  if ($('say').getBoundingClientRect().top < 0) $('say').scrollIntoView({ block: 'center' });
+}
+
+/** Shrink to a web-sized JPG. Redrawing it also drops the hidden location data. */
+async function webPhoto(src) {
+  const blob = await (await fetch(src)).blob();
+  let bmp;
+  try { bmp = await createImageBitmap(blob); } catch { throw new Error('This browser can’t open that photo. iPhone photos in HEIC format only open in Safari, so try publishing from there.'); }
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = h('canvas', { width: Math.round(bmp.width * scale), height: Math.round(bmp.height * scale) });
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('That photo couldn’t be prepared.'))), 'image/jpeg', 0.85));
+}
+
+const LIVE = 'The site updates in a minute or two.';
+function publish(i) {
+  const kind = i.dest;
+  act(async () => {
+    const photo = await webPhoto(i.img), form = new FormData();
+    form.set('id', i.id); form.set('kind', kind); form.set('data', JSON.stringify(i.d)); form.set('photo', photo, 'photo.jpg');
+    const r = await call('/api/publish', form);
+    S.items.push({ key: `${kind}/${r.name}`, img: URL.createObjectURL(photo), kind, d: {}, was: '{}' });
+    return r;
+  }, { text: `${kind === 'fix' ? 'Added to the Fix-it desk' : 'Published'}. ${LIVE}` });
+}
+const bin = (i) => act(() => call('/api/bin', { id: i.id }), { text: 'Binned.', undo: () => act(() => call('/api/unbin', { id: i.id }), { text: 'It’s back in your new tips.' }) });
+const save = (i) => act(() => call('/api/save', { kind: i.kind, id: i.id, version: i.version, data: i.d }), { text: `Saved. ${LIVE}` });
+function takeDown(i) {
+  if (i.sure) act(() => call('/api/remove', { kind: i.kind, id: i.id, version: i.version }), { text: `Taken off the site. ${LIVE}` });
+  else { i.sure = true; draw(); }
+}
+
+// ---------- Screen ----------
+
+const chips = (label, options, value, pick, cls = 'chips') => h('div', { class: cls, role: 'group', 'aria-label': label },
+  options.map(([v, text]) => h('button', { type: 'button', 'aria-pressed': String(v === value), disabled: S.busy, onclick: () => pick(v) }, text)));
+
+function input(i, key, label, { hint, area, max = 200, placeholder } = {}) {
+  const el = h(area ? 'textarea' : 'input', { value: i.d[key] ?? '', maxlength: max, placeholder, oninput: () => { i.d[key] = el.value; i.touched = true; i.onEdit?.(); } });
+  return h('label', null, label, hint && h('small', null, hint), el);
+}
+const set = (i, key) => (v) => { i.d[key] = v; i.touched = true; draw(); };
+const problemField = (i) => h('div', { class: 'field' }, 'Problem', chips('Problem', Object.entries(PROBLEMS), i.d.problem, set(i, 'problem')));
+const fixFields = (i) => [
+  input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }), problemField(i),
+  input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Outfront, JCDecaux, Intersection…' }),
+  input(i, 'location', 'Location'), input(i, 'by', 'Spotted by', { max: 80, placeholder: 'Anonymous' }),
+  input(i, 'note', 'Editor’s note (optional)', { area: true, max: 1000, placeholder: 'Shows in a small box on the site' }),
+];
+const adFields = (i) => [
+  input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }),
+  h('div', { class: 'field' }, 'Good or bad?', chips('Good or bad', [['good', 'Good'], ['bad', 'Bad']], i.d.verdict, set(i, 'verdict'))),
+  input(i, 'summary', 'Short summary', { max: 300, placeholder: 'The line under the headline' }),
+  input(i, 'comment', 'Their comment (optional)', { area: true, max: 1000 }),
+  input(i, 'note', 'Editor’s note (optional)', { area: true, max: 1000 }),
+  input(i, 'advertiser', 'Advertiser', { max: 120, placeholder: 'Unknown' }), input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Unknown' }),
+  input(i, 'location', 'Location'), input(i, 'by', 'Spotted by', { max: 80, placeholder: 'Anonymous' }),
+  input(i, 'tags', 'Tags (optional)', { max: 300, placeholder: 'nyc, clever-copy', hint: 'Separate with commas' }),
+];
+const altField = (i) => input(i, 'alt', 'Photo description (optional)', { max: 300, hint: 'Read aloud to people who can’t see the photo' });
+
+function steps(i) {
+  const at = stepAt(i);
+  const change = (s, v) => { i.d.dates[s] = v; draw(); };
+  return h('ol', { class: at === 3 ? 'steps fixed' : 'steps', 'aria-label': 'Progress' }, STEPS.map(([s, label], n) => h('li', { class: n <= at && 'done' },
+    h('b', null, label),
+    n === at && n > 0 && h('button', { type: 'button', class: 'link', disabled: S.busy, 'aria-label': `Undo ${label}`, onclick: () => change(s, '') }, 'Undo'),
+    n === at + 1 && h('button', { type: 'button', disabled: S.busy, 'aria-label': `Mark ${label} done`, onclick: () => change(s, day(new Date())) }, 'Mark done'),
+    n <= at && h('span', null, i.d.dates[s] ? nice(i.d.dates[s]) : 'No date'))));
+}
+function email(i) {
+  if (!S.mail) return h('div', null, h('button', { type: 'button', onclick: () => { S.mail = true; draw(); } }, 'Draft email to vendor'));
+  const { title, location, mediaOwner, dates } = i.d;
+  const subject = `Billboard needs a fix: ${location}`;
+  const text = `Hi ${mediaOwner && mediaOwner !== 'Unknown' ? `${mediaOwner} team` : 'there'},\n\nOne of your billboards needs a fix.\n\nWhere: ${location}\nProblem: ${PROBLEMS[i.d.problem]}. ${title}\nReported: ${nice(dates.reported)}\nPhoto: ${S.site}/fix-it/\n\nCould you take a look and let me know when it’s sorted?\n\nThanks`;
+  const box = h('textarea', { rows: 12, value: text });
+  const copy = h('button', { type: 'button', onclick: async () => { await navigator.clipboard.writeText(box.value); copy.textContent = 'Copied'; } }, 'Copy');
+  const open = h('a', { class: 'btn', href: '#', onclick: () => { open.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(box.value)}`; } }, 'Open in email');
+  return h('div', { class: 'stack tight' }, h('label', null, 'Email to vendor', box), h('div', { class: 'row' }, copy, open, h('button', { type: 'button', class: 'link', onclick: () => { S.mail = false; draw(); } }, 'Hide')));
+}
+function editor(i) {
+  const btn = h('button', { type: 'button', class: 'go', onclick: () => save(i) }, 'Save changes');
+  i.onEdit = () => { btn.disabled = S.busy || !dirty(i); };
+  i.onEdit();
+  // Changing a step isn't live until it's saved, so offer that right there.
+  const moved = i.kind === 'fix' && JSON.stringify(i.d.dates) !== JSON.stringify(JSON.parse(i.was).dates);
+  return [...(i.kind === 'fix' ? [steps(i), moved && h('button', { type: 'button', class: 'go', disabled: S.busy, onclick: () => save(i) }, 'Save progress'), email(i), ...fixFields(i)] : adFields(i)), btn,
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'link', disabled: S.busy, onclick: () => takeDown(i) }, i.sure ? 'Yes, take it off the site' : 'Take it off the site'),
+      i.sure && h('button', { type: 'button', class: 'link', onclick: () => { i.sure = false; draw(); } }, 'Keep it'))];
+}
+function reviewer(i) {
+  const go = { ad: ['Publish ad', () => publish(i)], fix: ['Add to Fix-it desk', () => publish(i)], bin: ['Bin this tip', () => bin(i)] }[i.dest];
+  return [h('div', { class: 'field' }, 'Where should it go?', chips('Where should it go?', DESTS, i.dest, (v) => { i.dest = v; draw(); }, 'seg')),
+    ...(i.dest === 'fix' ? [...fixFields(i), altField(i)] : i.dest === 'ad' ? [...adFields(i), altField(i)] : []),
+    h('button', { type: 'button', class: 'go', disabled: S.busy, onclick: go[1] }, go[0])];
+}
+function tagOf(i) {
+  if (i.kind === 'ad') return h('span', { class: `cap ${i.d.verdict === 'good' ? 'green' : 'red'}` }, i.d.verdict === 'good' ? 'Good' : 'Bad');
+  const p = i.kind === 'new' ? i.problem : i.d.problem;
+  return h('span', { class: `cap ${p ? 'red' : 'green'}` }, PROBLEMS[p] ?? 'Just sharing');
+}
+function line(i) {
+  const sub = i.kind === 'new' ? `${i.by} · ${i.when}` : i.kind === 'ad' ? i.d.location : `${STEPS[stepAt(i)]?.[1]} · ${nice(i.d.dates[STEPS[stepAt(i)]?.[0]])}`;
+  return h('button', { type: 'button', class: 'item', 'aria-pressed': String(i.key === S.sel), onclick: () => { S.sel = i.key; S.mail = false; say(); draw(); $('panes').classList.add('open'); if (innerWidth <= 860) scrollTo(0, 0); } },
+    h('img', { src: i.img, alt: '', loading: 'lazy' }),
+    h('span', null, tagOf(i), h('b', null, i.kind === 'new' ? i.where : i.d.title), h('span', { class: 'meta' }, sub)));
+}
+function draw() {
+  $('tabs').replaceChildren(...TABS.map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(S.tab === id), onclick: () => { S.tab = id; S.sel = inTab()[0]?.key ?? null; S.mail = false; say(); $('panes').classList.remove('open'); draw(); } },
+    `${label} ${id === 'new' ? S.total : S.items.filter((i) => i.kind === id).length}`)));
+  const list = inTab();
+  $('list').replaceChildren(...(list.length ? list.map(line) : [h('p', { class: 'meta none' }, S.tab === 'new' ? 'No new tips.' : 'Nothing here yet.')]));
+  const i = list.find((x) => x.key === S.sel);
+  $('detail').replaceChildren(...(i ? [
+    h('button', { type: 'button', class: 'link back', onclick: () => { $('panes').classList.remove('open'); say(); } }, 'Back to the list'),
+    h('div', { class: 'two' },
+      h('div', { class: 'stack' }, h('img', { class: 'big', src: i.img, alt: 'Photo of this ad' }),
+        i.kind === 'new' && h('div', { class: 'stack tight' }, tagOf(i), i.said && h('p', { class: 'quote' }, `“${i.said}”`), h('span', { class: 'meta' }, i.where, h('br'), `Sent by ${i.by}, ${i.when}`))),
+      h('div', { class: 'stack' }, i.kind === 'new' ? reviewer(i) : editor(i)))] : []));
+}
+addEventListener('beforeunload', (e) => { if (S.items.some(dirty)) e.preventDefault(); });
+load().then(() => { S.sel = inTab()[0]?.key ?? null; draw(); }).catch((e) => { $('list').replaceChildren(); say(e.message, { bad: true }); });
+</script>
+</body>
+</html>
