@@ -20,7 +20,7 @@ function fromFix(entry: CollectionEntry<'fixes'>): Ad[] {
   return [{
     id: entry.id, entry, fix: d.fixed ? 'fixed' : 'open',
     data: {
-      title: front.title ?? d.title, image: d.image, imageAlt: d.imageAlt, verdict: 'bad', tags: front.tags,
+      title: d.title, image: d.image, imageAlt: d.imageAlt, verdict: 'bad', tags: front.tags,
       summary: front.summary ?? '', location: d.location, added: front.added, advertiser: front.advertiser,
       mediaOwner: d.mediaOwner, postedBy: d.spottedBy, posterComment: d.comment, ownerComment: front.take,
     },

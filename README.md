@@ -69,11 +69,11 @@ reported: 2026-12-28
 notified: 2026-12-29            # optional: add when you've told the vendor
 acknowledged: 2026-12-30        # optional: add when they reply
 fixed: 2027-01-04               # optional: add when it's fixed
-comment: "What's happening."    # optional: what the person who spotted it said
+comment: "Half the letters fell off."   # optional: what the person who spotted it said
+update: "Emailed them on Monday."       # optional: your own comment about the fixing, desk only
 frontPage:                      # optional: also run it on the front page, as a Bad ad
-  title: "Grand, but not opening"   # optional, falls back to the title above
-  summary: "The line under the headline."  # optional
-  take: "Your own take."            # optional, shows under the comment
+  summary: "The subheadline."       # optional
+  take: "Your own comment on the ad."   # optional, front page only
   advertiser: "Mattress Co"         # optional
   tags: [typo]                      # optional
   added: 2026-12-28T09:30:00Z       # when it went on the front page

@@ -192,6 +192,8 @@ a.badge:hover { color: #fff; text-decoration: underline; }
 .fix-text p { margin: 0; font-size: 14px; color: var(--muted); }
 .fix-text .fix-kicker { font-weight: 800; font-size: 12px; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
 .fix-text h2 { margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2; text-wrap: balance; }
+.fix-text .fix-quote { font-family: var(--serif); font-size: 16px; line-height: 1.5; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; margin-top: 4px; }
+.fix-note b { display: block; font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
 .fix-note { grid-area: note; margin: 0; white-space: pre-line; border: 2px solid var(--ink); background: #fff; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
 .fix-steps { grid-area: steps; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.35; }
 .fix-steps li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--rule); color: #5f5a50; }

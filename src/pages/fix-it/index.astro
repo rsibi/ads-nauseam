@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { getFixes, PROBLEMS, statusIndex, STEPS } from '../../lib/fixes';
 import { inlineItalics } from '../../lib/text';
+import { UPDATE_LABEL } from '../../config';
 
 const fixes = await getFixes();
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -36,10 +37,11 @@ const rows = fixes.map(({ data: d }, i) => {
           <p class="fix-kicker">{PROBLEMS[d.problem]} · <span data-open-since={d.fixed ? undefined : iso(d.reported)}>{age}</span></p>
           <h2>{d.title}</h2>
           <p>{d.location}. Run by {d.mediaOwner}.</p>
+          {d.comment && <p class="fix-quote">“<Fragment set:html={inlineItalics(d.comment)} />”</p>}
           <p>Spotted by {d.spottedBy}</p>
           {d.frontPage && <p><a href={`/ads/${id}/`}>Read the story</a></p>}
         </div>
-        {d.comment && <p class="fix-note" set:html={inlineItalics(d.comment)} />}
+        {d.update && <div class="fix-note">{UPDATE_LABEL && <b>{UPDATE_LABEL}</b>}{d.update}</div>}
         <ol class="fix-steps" aria-label="Progress">
           {STEPS.map((s, i) => {
             const date = d[s.id];

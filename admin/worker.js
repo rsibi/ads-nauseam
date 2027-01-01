@@ -126,10 +126,10 @@ function clean(kind, d) {
   const by = str(d.by, 80) || 'Anonymous';
   if (kind === 'fix') {
     if (!PROBLEMS.includes(d.problem)) throw new Problem('Pick what the problem is.');
-    const out = { title, problem: d.problem, location, mediaOwner, spottedBy: by, comment: str(d.comment, 1000) || undefined };
+    const out = { title, problem: d.problem, location, mediaOwner, spottedBy: by, comment: str(d.comment, 1000) || undefined, update: str(d.update, 1000) || undefined };
     // Left undefined when it's for the desk only, which takes it off the front page.
     if (d.front) out.frontPage = {
-      title: str(d.frontTitle, 200) || undefined, summary: str(d.summary, 300) || undefined, take: str(d.take, 3000) || undefined,
+      summary: str(d.summary, 300) || undefined, take: str(d.take, 3000) || undefined,
       advertiser: str(d.advertiser, 120) || 'Unknown', tags: tagList(d.tags),
     };
     else out.frontPage = undefined;
@@ -146,7 +146,7 @@ function clean(kind, d) {
   }
   return {
     title, verdict: d.verdict === 'bad' ? 'bad' : 'good', tags: tagList(d.tags),
-    summary: need(d.summary, 300, 'The short summary'), location,
+    summary: need(d.summary, 300, 'The subheadline'), location,
     advertiser: str(d.advertiser, 120) || 'Unknown', mediaOwner, postedBy: by,
     posterComment: str(d.comment, 1000) || undefined, ownerComment: str(d.note, 1000) || undefined,
   };

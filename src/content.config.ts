@@ -59,16 +59,16 @@ const fixes = defineCollection({
     notified: z.coerce.date().optional(),
     acknowledged: z.coerce.date().optional(),
     fixed: z.coerce.date().optional(),
-    // Optional. What the person who spotted it said is happening. Shows in a small box
-    // on the desk, and on its page if it's on the front page too. *Asterisks* make italics.
+    // Optional. What the person who spotted it said. Shows on the desk, and on its page
+    // if it's on the front page too. *Asterisks* make italics.
     comment: z.string().optional(),
+    // Optional. Your own comment about the fixing. Shows in a small box on the desk only.
+    update: z.string().optional(),
     // Optional. Add this to also run it on the front page, as a Bad ad with its own
     // page at /ads/<file-name>/. Leave it out and it stays on the Fix-it desk only.
     frontPage: z.object({
-      // Falls back to the title above.
-      title: z.string().optional(),
-      // Both optional, and only shown on the front-page version: the line under the
-      // headline, and your own commentary (next to the comment above, not instead of it).
+      // Both optional, and only shown on the front-page version: the subheadline,
+      // and your own comment about the ad.
       summary: z.string().optional(),
       take: z.string().optional(),
       advertiser: z.string().min(1).default('Unknown'),
