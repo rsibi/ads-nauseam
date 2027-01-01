@@ -19,6 +19,7 @@ const STEPS = ['reported', 'notified', 'acknowledged', 'fixed'];
 const DIRS = { fix: 'src/content/fixes', ad: 'src/content/ads' };
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const MAX_PHOTO = 8 * 1024 * 1024;
+const MAX_MORE = 12; // extra photos on one Fix-it post
 
 /** An error whose message is safe and useful to show on the page. */
 class Problem extends Error {
@@ -200,15 +201,25 @@ async function state(env) {
   return json({ ...pending, items, site: env.SITE_URL });
 }
 
+/** Check an uploaded photo and get it ready to commit. */
+async function readPhoto(photo) {
+  if (!photo || typeof photo === 'string' || photo.size > MAX_PHOTO) throw new Problem('The photo is missing or too big.');
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Problem('The photo isn’t a JPG.');
+  return bytes.toBase64 ? bytes.toBase64() : btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+}
+
+/** Only photos we put in public/ads ourselves, and that no other page still uses, may be deleted. */
+const deletable = (images, others) => images
+  .filter((image) => /^\/ads\/[\w-][\w.-]*$/.test(image) && !others.some((f) => f.text.includes(image)))
+  .map((image) => ({ path: `public${image}`, text: null }));
+
 async function publish(env, form) {
   const id = tipId(form.get('id'));
   const kind = form.get('kind');
   if (!DIRS[kind]) throw new Problem('Pick where it should go.');
   const fields = clean(kind, JSON.parse(form.get('data')));
-  const photo = form.get('photo');
-  if (!photo || typeof photo === 'string' || photo.size > MAX_PHOTO) throw new Problem('The photo is missing or too big.');
-  const bytes = new Uint8Array(await photo.arrayBuffer());
-  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Problem('The photo isn’t a JPG.');
+  const base64 = await readPhoto(form.get('photo'));
   if (!(await env.TIPS.head(`pending/${id}/tip.json`))) throw new Problem('That tip has already been dealt with. Reload the page.', 409);
 
   if (fields.frontPage) fields.frontPage.added = now();
@@ -222,7 +233,7 @@ async function publish(env, form) {
   const doc = new Document({ title, ...image, ...others, ...(kind === 'ad' && { added: now() }) });
   await commit(env, `${kind === 'fix' ? 'Add to the Fix-it desk' : 'Add ad'}: ${title}`, [
     { path: `${DIRS[kind]}/${name}.md`, text: join(doc, '\n') },
-    { path: `public/ads/${name}.jpg`, base64: bytes.toBase64 ? bytes.toBase64() : btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')) },
+    { path: `public/ads/${name}.jpg`, base64 },
   ]);
   try { await moveTip(env, id, 'pending', 'done'); } catch (e) {
     console.error('move', e);
@@ -239,10 +250,38 @@ async function findFile(env, body) {
   return { file, files };
 }
 
-async function save(env, body) {
-  const { file } = await findFile(env, body);
+/** The extra photos on a Fix-it post: keep, reword or drop the ones it has, and add new ones. */
+async function morePhotos(id, had, want, form) {
+  if (want.length > MAX_MORE) throw new Problem(`That’s too many photos. A post can have ${MAX_MORE} extra ones.`);
+  const photos = [], uploads = [];
+  const stamp = Date.now().toString(36);
+  for (const p of want) {
+    const caption = str(p?.caption, 300) || undefined;
+    if (p?.image) {
+      const old = had.find((x) => x.image === p.image);
+      if (!old) throw new Problem('One of those photos isn’t on this post any more. Reload the page.', 409);
+      photos.push({ image: old.image, caption, added: old.added });
+    } else {
+      // A new name every time, so browsers never show an older photo in its place.
+      const image = `/ads/${id}-${stamp}-${uploads.length + 1}.jpg`;
+      uploads.push({ path: `public${image}`, base64: await readPhoto(form.get(`photo${p?.file}`)) });
+      photos.push({ image, caption, added: now() });
+    }
+  }
+  return { photos, uploads, dropped: had.map((x) => x.image).filter((image) => !photos.some((p) => p.image === image)) };
+}
+
+async function save(env, form) {
+  const body = JSON.parse(form.get('body'));
+  const { file, files } = await findFile(env, body);
   const fields = clean(file.kind, body.data ?? {});
   const { doc, rest } = split(file.text);
+  const changes = [];
+  if (file.kind === 'fix' && Array.isArray(body.data?.photos)) {
+    const { photos, uploads, dropped } = await morePhotos(file.id, doc.toJS().photos ?? [], body.data.photos, form);
+    fields.photos = photos.length ? photos : undefined;
+    changes.push(...uploads, ...deletable(dropped.filter((image) => image !== doc.toJS().image), files.filter((f) => f !== file)));
+  }
   // Keep its place on the front page when it's already there.
   if (fields.frontPage) fields.frontPage.added = doc.toJS().frontPage?.added ?? now();
   for (const [k, v] of Object.entries(fields)) {
@@ -250,18 +289,16 @@ async function save(env, body) {
     else if (JSON.stringify(doc.toJS()[k]) !== JSON.stringify(v)) doc.set(k, v);
   }
   const text = join(doc, rest);
-  if (text !== file.text) await commit(env, `Update ${file.kind === 'fix' ? 'Fix-it tip' : 'ad'}: ${fields.title}`, [{ path: `${DIRS[file.kind]}/${file.id}.md`, text }]);
+  if (text !== file.text) await commit(env, `Update ${file.kind === 'fix' ? 'Fix-it tip' : 'ad'}: ${fields.title}`, [{ path: `${DIRS[file.kind]}/${file.id}.md`, text }, ...changes]);
   return json({ ok: true });
 }
 
 async function remove(env, body) {
   const { file, files } = await findFile(env, body);
-  const { title, image } = split(file.text).doc.toJS();
-  const gone = [{ path: `${DIRS[file.kind]}/${file.id}.md`, text: null }];
-  // Delete the photo too, unless another page still uses it.
-  const shared = files.some((f) => f !== file && f.text.includes(image));
-  if (/^\/ads\/[\w.-]+$/.test(image) && !shared) gone.push({ path: `public${image}`, text: null });
-  await commit(env, `Take down: ${title}`, gone);
+  const { title, image, photos = [] } = split(file.text).doc.toJS();
+  // Delete its photos too, unless another page still uses them.
+  const images = [...new Set([image, ...photos.map((p) => p.image)])];
+  await commit(env, `Take down: ${title}`, [{ path: `${DIRS[file.kind]}/${file.id}.md`, text: null }, ...deletable(images, files.filter((f) => f !== file))]);
   return json({ ok: true });
 }
 
@@ -300,8 +337,8 @@ async function route(request, env) {
     // Only our own page may make changes.
     if (request.headers.get('Origin') !== url.origin) return json({ error: 'Forbidden' }, 403);
     if (url.pathname === '/api/publish') return publish(env, await request.formData());
+    if (url.pathname === '/api/save') return save(env, await request.formData());
     const body = await request.json();
-    if (url.pathname === '/api/save') return save(env, body);
     if (url.pathname === '/api/remove') return remove(env, body);
     if (url.pathname === '/api/bin') { await moveTip(env, tipId(body.id), 'pending', 'binned'); return json({ ok: true }); }
     if (url.pathname === '/api/unbin') { await moveTip(env, tipId(body.id), 'binned', 'pending'); return json({ ok: true }); }

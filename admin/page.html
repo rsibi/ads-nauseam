@@ -54,6 +54,10 @@ textarea { resize: vertical; min-height: 84px; }
 .steps li::before { content: ""; width: 12px; height: 12px; flex: none; background: #cfc8b8; }
 .steps .done { color: var(--ink); } .steps .done::before { background: var(--red); } .steps.fixed .done::before { background: var(--green); }
 .steps b { flex: 1; font-weight: 800; } .steps button { min-height: 36px; padding: 4px 12px; font-size: 13px; } .steps .link { padding: 4px 0; }
+.photos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.photos li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+.photos img { aspect-ratio: 4 / 3; grid-row: span 2; }
+.photos .link { justify-self: start; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .back { display: none; }
 .none { padding: 24px 0; margin: 0; }
@@ -85,7 +89,7 @@ const STEPS = [['reported', 'Reported'], ['notified', 'Vendor notified'], ['ackn
 const TABS = [['new', 'New tips'], ['fix', 'Fix-it desk'], ['ad', 'Published ads']];
 const DESTS = [['ad', 'Front page'], ['fix', 'Fix-it desk'], ['bin', 'Bin it']];
 const $ = (id) => document.getElementById(id);
-const S = { tab: 'new', sel: null, items: [], total: 0, busy: false, mail: false, site: '' };
+const S = { tab: 'new', sel: null, items: [], total: 0, busy: false, mail: false, site: '', missing: new Set() };
 
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -130,12 +134,14 @@ function imgFallback(i) {
     if (src.startsWith(ads)) e.target.src = i.img = `/site-photo/${src.slice(ads.length)}`;
   };
 }
+const photoSrc = (p) => p.url ?? (!p.image.startsWith('/') ? p.image : S.missing.has(p.image) ? `/site-photo/${p.image.slice(5)}` : S.site + p.image);
 function fromFile(f, old) {
   const x = f.data, date = (v) => (v ? String(v).slice(0, 10) : '');
   const d = f.kind === 'fix'
     ? { title: x.title, problem: x.problem, location: x.location, mediaOwner: x.mediaOwner, by: x.spottedBy, comment: x.comment ?? '', update: x.update ?? '',
         front: Boolean(x.frontPage), summary: x.frontPage?.summary ?? '',
-        advertiser: x.frontPage?.advertiser ?? '', tags: (x.frontPage?.tags ?? []).join(', '), dates: Object.fromEntries(STEPS.map(([s]) => [s, date(x[s])])) }
+        advertiser: x.frontPage?.advertiser ?? '', tags: (x.frontPage?.tags ?? []).join(', '), dates: Object.fromEntries(STEPS.map(([s]) => [s, date(x[s])])),
+        photos: (x.photos ?? []).map((p) => ({ image: p.image, caption: p.caption ?? '' })) }
     : { title: x.title, verdict: x.verdict, summary: x.summary, tags: (x.tags ?? []).join(', '), location: x.location, advertiser: x.advertiser, mediaOwner: x.mediaOwner, by: x.postedBy, comment: x.posterComment ?? '' };
   const key = `${f.kind}/${f.id}`;
   return { kind: f.kind, key, front: Boolean(x.frontPage), id: f.id, version: f.version, sort: f.kind === 'fix' ? date(x.reported) : String(x.added), d, was: JSON.stringify(d),
@@ -177,8 +183,7 @@ async function act(work, done) {
 }
 
 /** Shrink to a web-sized JPG. Redrawing it also drops the hidden location data. */
-async function webPhoto(src) {
-  const blob = await (await fetch(src)).blob();
+async function webPhoto(blob) {
   let bmp;
   try { bmp = await createImageBitmap(blob); } catch { throw new Error('This browser can’t open that photo. iPhone photos in HEIC format only open in Safari, so try publishing from there.'); }
   const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
@@ -193,7 +198,7 @@ const LIVE = 'The site updates in a minute or two.';
 function publish(i) {
   const kind = i.dest;
   act(async () => {
-    const photo = await webPhoto(i.img), form = new FormData();
+    const photo = await webPhoto(await (await fetch(i.img)).blob()), form = new FormData();
     form.set('id', i.id); form.set('kind', kind); form.set('data', JSON.stringify(i.d)); form.set('photo', photo, 'photo.jpg');
     const r = await call('/api/publish', form);
     S.items.push({ key: `${kind}/${r.name}`, img: URL.createObjectURL(photo), kind, d: {}, was: '{}' });
@@ -201,7 +206,12 @@ function publish(i) {
   }, { text: `${kind === 'ad' ? 'Published' : i.d.front ? 'Added to the Fix-it desk and the front page' : 'Added to the Fix-it desk'}. ${LIVE}` });
 }
 const bin = (i) => act(() => call('/api/bin', { id: i.id }), { text: 'Binned.', undo: () => act(() => call('/api/unbin', { id: i.id }), { text: 'It’s back in your new tips.' }) });
-const save = (i) => act(() => call('/api/save', { kind: i.kind, id: i.id, version: i.version, data: i.d }), { text: `Saved. ${LIVE}` });
+const save = (i) => act(() => {
+  const form = new FormData();
+  const photos = i.d.photos?.map(({ image, caption, blob }, n) => { if (blob) form.set(`photo${n}`, blob, 'photo.jpg'); return { image, caption, file: n }; });
+  form.set('body', JSON.stringify({ kind: i.kind, id: i.id, version: i.version, data: { ...i.d, photos } }));
+  return call('/api/save', form);
+}, { text: `Saved. ${LIVE}` });
 function takeDown(i) {
   if (i.sure) act(() => call('/api/remove', { kind: i.kind, id: i.id, version: i.version }), { text: `Taken off the site. ${LIVE}` });
   else { i.sure = true; draw(); }
@@ -220,15 +230,15 @@ const set = (i, key) => (v) => { i.d[key] = v; i.touched = true; draw(); };
 const problemField = (i) => h('div', { class: 'field' }, 'Problem', chips('Problem', Object.entries(PROBLEMS), i.d.problem, set(i, 'problem')));
 const fixFields = (i) => [
   h('div', { class: 'field' }, 'On the front page too?', chips('On the front page too?', [[false, 'Fix-it desk only'], [true, 'Fix-it desk and front page']], i.d.front, set(i, 'front')),
-    !i.d.front && i.was && JSON.parse(i.was).front && h('small', null, 'Saving takes it off the front page and deletes its story. It stays on the desk.')),
+    !i.d.front && i.was && JSON.parse(i.was).front && h('small', null, 'Saving takes it off the front page, and deletes its subheadline, advertiser and tags. It stays on the desk.')),
   input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }),
   input(i, 'comment', 'User’s comment (optional)', { area: true, max: 1000 }), problemField(i),
   input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Outfront, JCDecaux, Intersection…' }),
   input(i, 'location', 'Location'), input(i, 'by', 'Spotted by', { max: 80, placeholder: 'Anonymous' }),
-  h('span', { class: 'cap red' }, 'Only on the Fix-it desk'),
+  h('span', { class: 'cap red' }, 'About the fixing'),
   input(i, 'update', 'My comment (optional)', { area: true, max: 1000, placeholder: 'Emailed them, waiting to hear back' }),
   ...(i.d.front ? [
-    h('span', { class: 'cap red' }, 'Only on the front page'),
+    h('span', { class: 'cap red' }, 'For the front page'),
     input(i, 'summary', 'Subheadline (optional)', { max: 300, placeholder: 'The line under the headline' }),
     input(i, 'advertiser', 'Advertiser', { max: 120, placeholder: 'Unknown' }),
     input(i, 'tags', 'Tags (optional)', { max: 300, placeholder: 'nyc, tech-issue', hint: 'Separate with commas' }),
@@ -258,11 +268,34 @@ function email(i) {
   if (!S.mail) return h('div', null, h('button', { type: 'button', onclick: () => { S.mail = true; draw(); } }, 'Draft email to vendor'));
   const { title, location, mediaOwner, dates } = i.d;
   const subject = `Billboard needs a fix: ${location}`;
-  const text = `Hi ${mediaOwner && mediaOwner !== 'Unknown' ? `${mediaOwner} team` : 'there'},\n\nOne of your billboards needs a fix.\n\nWhere: ${location}\nProblem: ${PROBLEMS[i.d.problem]}. ${title}\nReported: ${nice(dates.reported)}\nPhoto: ${S.site}/fix-it/\n\nCould you take a look and let me know when it’s sorted?\n\nThanks`;
+  const text = `Hi ${mediaOwner && mediaOwner !== 'Unknown' ? `${mediaOwner} team` : 'there'},\n\nOne of your billboards needs a fix.\n\nWhere: ${location}\nProblem: ${PROBLEMS[i.d.problem]}. ${title}\nReported: ${nice(dates.reported)}\nPhoto: ${S.site}/fix-it/${i.id}/\n\nCould you take a look and let me know when it’s sorted?\n\nThanks`;
   const box = h('textarea', { rows: 12, value: text });
   const copy = h('button', { type: 'button', onclick: async () => { await navigator.clipboard.writeText(box.value); copy.textContent = 'Copied'; } }, 'Copy');
   const open = h('a', { class: 'btn', href: '#', onclick: () => { open.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(box.value)}`; } }, 'Open in email');
   return h('div', { class: 'stack tight' }, h('label', null, 'Email to vendor', box), h('div', { class: 'row' }, copy, open, h('button', { type: 'button', class: 'link', onclick: () => { S.mail = false; draw(); } }, 'Hide')));
+}
+/** More photos on a Fix-it post. They upload when you save. */
+function photosField(i) {
+  const pick = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: async () => {
+    const files = [...pick.files], list = i.d.photos;
+    if (list.length + files.length > 12) return say('A post can have 12 extra photos.', { bad: true });
+    S.busy = true; say('Getting the photos ready…'); draw();
+    try {
+      for (const f of files) {
+        const blob = await webPhoto(f);
+        list.push({ caption: '', blob, url: URL.createObjectURL(blob) });
+      }
+      say();
+    } catch (e) { say(e.message, { bad: true }); }
+    S.busy = false; draw();
+  } });
+  return h('div', { class: 'field' }, 'More photos', h('small', null, 'They show on this post’s own page, under the main photo.'),
+    i.d.photos.length > 0 && h('ul', { class: 'photos' }, i.d.photos.map((p, n) => {
+      const cap = h('input', { value: p.caption, maxlength: 300, placeholder: 'Caption (optional)', 'aria-label': `Caption for photo ${n + 2}`, oninput: () => { p.caption = cap.value; i.onEdit?.(); } });
+      return h('li', null, h('img', { src: photoSrc(p), alt: '', onerror: (e) => { if (p.image?.startsWith('/ads/') && !S.missing.has(p.image)) { S.missing.add(p.image); e.target.src = photoSrc(p); } } }),
+        cap, h('button', { type: 'button', class: 'link', disabled: S.busy, 'aria-label': `Remove photo ${n + 2}`, onclick: () => { i.d.photos.splice(n, 1); draw(); } }, 'Remove'));
+    })),
+    h('div', null, pick, h('button', { type: 'button', disabled: S.busy, onclick: () => pick.click() }, 'Add photos')));
 }
 function editor(i) {
   const btn = h('button', { type: 'button', class: 'go', onclick: () => save(i) }, 'Save changes');
@@ -270,7 +303,7 @@ function editor(i) {
   i.onEdit();
   // Changing a step isn't live until it's saved, so offer that right there.
   const moved = i.kind === 'fix' && JSON.stringify(i.d.dates) !== JSON.stringify(JSON.parse(i.was).dates);
-  return [...(i.kind === 'fix' ? [steps(i), moved && h('button', { type: 'button', class: 'go', disabled: S.busy, onclick: () => save(i) }, 'Save progress'), email(i), ...fixFields(i)] : adFields(i)), btn,
+  return [...(i.kind === 'fix' ? [steps(i), moved && h('button', { type: 'button', class: 'go', disabled: S.busy, onclick: () => save(i) }, 'Save progress'), email(i), photosField(i), ...fixFields(i)] : adFields(i)), btn,
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'link', disabled: S.busy, onclick: () => takeDown(i) }, i.sure ? 'Yes, take it off the site' : 'Take it off the site'),
       i.sure && h('button', { type: 'button', class: 'link', onclick: () => { i.sure = false; draw(); } }, 'Keep it'))];
 }

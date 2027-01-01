@@ -2,6 +2,10 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const image = z.string().refine((v) => v.startsWith('/') || v.startsWith('https://'), {
+  message: 'image must start with "/" or "https://"',
+});
+
 // One ad = one markdown file in src/content/ads/.
 // The file name (without .md) becomes the ad's URL: /ads/<file-name>/
 const ads = defineCollection({
@@ -10,9 +14,7 @@ const ads = defineCollection({
     title: z.string(),
     // Either a path inside /public (e.g. "/ads/foo.jpg") or a full https:// URL,
     // so images can later move to Cloudflare R2 without changing anything else.
-    image: z.string().refine((v) => v.startsWith('/') || v.startsWith('https://'), {
-      message: 'image must start with "/" or "https://"',
-    }),
+    image,
     imageAlt: z.string(),
     verdict: z.enum(['good', 'bad']),
     // Optional: put the ad in the Hall of Fame (only the standouts).
@@ -40,15 +42,14 @@ const ads = defineCollection({
   }),
 });
 
-// One broken ad = one markdown file in src/content/fixes/, shown on /fix-it/.
+// One broken ad = one markdown file in src/content/fixes/, listed on /fix-it/.
+// Its own page is /fix-it/<file-name>/.
 // The status is the last step with a date, so moving a tip along = adding a date.
 const fixes = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/fixes' }),
   schema: z.object({
     title: z.string().min(1),
-    image: z.string().refine((v) => v.startsWith('/') || v.startsWith('https://'), {
-      message: 'image must start with "/" or "https://"',
-    }),
+    image,
     imageAlt: z.string(),
     problem: z.enum(['typo', 'screen-out', 'damaged', 'outdated', 'other']),
     location: z.string().min(1),
@@ -58,13 +59,14 @@ const fixes = defineCollection({
     notified: z.coerce.date().optional(),
     acknowledged: z.coerce.date().optional(),
     fixed: z.coerce.date().optional(),
-    // Optional. What the person who spotted it said. Shows on the desk, and on its page
-    // if it's on the front page too. *Asterisks* make italics.
+    // Optional. What the person who spotted it said. *Asterisks* make italics.
     comment: z.string().optional(),
-    // Optional. Your own comment about the fixing. Shows in a small box on the desk only.
+    // Optional. Your own comment about the fixing. Shows in a small box.
     update: z.string().optional(),
-    // Optional. Add this to also run it on the front page, as a Bad ad with its own
-    // page at /ads/<file-name>/. Leave it out and it stays on the Fix-it desk only.
+    // Optional. More photos, such as one of it fixed. They show on its own page, in this order.
+    photos: z.array(z.object({ image, caption: z.string().optional(), added: z.coerce.date() })).default([]),
+    // Optional. Add this to also run it on the front page, as a Bad ad. The front page
+    // links to the same page. Leave it out and it stays on the Fix-it desk only.
     frontPage: z.object({
       // Optional subheadline.
       summary: z.string().optional(),

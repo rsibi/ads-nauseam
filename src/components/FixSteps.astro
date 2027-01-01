@@ -1,0 +1,19 @@
+---
+import { statusIndex, STEPS, type Fix } from '../lib/fixes';
+
+interface Props { fix: Fix }
+const { fix } = Astro.props;
+const at = statusIndex(fix);
+const short = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+<ol class="fix-steps" aria-label="Progress">
+  {STEPS.map((s, i) => {
+    const date = fix.data[s.id];
+    return (
+      <li class:list={{ done: i <= at }}>
+        <b>{s.label}</b>
+        {date ? <time datetime={date.toISOString().slice(0, 10)}>{short(date)}</time> : <span>{i < at ? 'No date' : 'Not yet'}</span>}
+      </li>
+    );
+  })}
+</ol>

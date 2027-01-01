@@ -51,10 +51,8 @@ main { padding-top: 24px; }
 .story a:hover .story-head { text-decoration: underline; }
 .hall { font-weight: 900; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .hall-fame { color: var(--green); }
-.story .story-fix { display: inline-block; margin-top: 6px; font-weight: 900; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+.story-fix { font-weight: 900; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
 .story .fix-fixed { color: var(--green); }
-.story-fix:hover { text-decoration: underline; }
-.story-fix span { font-weight: 600; }
 .story-head { font-weight: 800; font-size: 16px; line-height: 1.2; }
 .story-meta { font-size: 12px; color: var(--muted); }
 
@@ -95,10 +93,7 @@ main { padding-top: 24px; }
 .facts { grid-area: facts; }
 .more { grid-area: more; }
 .badge { font-weight: 900; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fff; padding: 3px 8px; }
-.badge-fame, .badge-fix-fixed { background: var(--green); }
-.badge-fix-open { background: var(--red); }
-a.badge { text-decoration: none; }
-a.badge:hover { color: #fff; text-decoration: underline; }
+.badge-fame { background: var(--green); }
 .ad h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: .98; text-transform: uppercase; }
 .ad-tall h1 { font-size: clamp(44px, 5vw, 64px); }
 .deck { margin: 0; font-family: var(--serif); font-size: 22px; line-height: 1.4; color: #222; }
@@ -186,11 +181,14 @@ a.badge:hover { color: #fff; text-decoration: underline; }
 /* Fix-it desk: photo, details, then the progress steps down the side. */
 .fix-row { display: grid; grid-template: "photo text steps" auto "photo note steps" 1fr / 240px minmax(0, 1fr) 320px; gap: 14px 28px; align-items: start; padding: 24px 0; border-bottom: 1px solid var(--rule); }
 .fix-list .fix-row:first-child { padding-top: 0; }
-.fix-photo { grid-area: photo; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.fix-photo { grid-area: photo; }
+.fix-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .fix-text { grid-area: text; display: flex; flex-direction: column; gap: 5px; }
 .fix-text p { margin: 0; font-size: 14px; color: var(--muted); }
 .fix-text .fix-kicker { font-weight: 800; font-size: 12px; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
 .fix-text h2 { margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2; text-wrap: balance; }
+.fix-text h2 a { color: inherit; text-decoration: none; }
+.fix-text h2 a:hover { text-decoration: underline; }
 .fix-text .fix-quote { font-family: var(--serif); font-size: 16px; line-height: 1.5; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; margin-top: 4px; }
 .fix-note b { display: block; font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
 .fix-note { grid-area: note; margin: 0; white-space: pre-line; border: 2px solid var(--ink); background: #fff; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
@@ -207,3 +205,27 @@ a.badge:hover { color: #fff; text-decoration: underline; }
   .fix-note, .fix-steps { margin-top: 14px; }
   .fix-steps li { padding: 8px 0; }
 }
+
+/* A broken ad's own page. It borrows the ad page's layout. */
+.fix-page .fix-kicker { margin: 0; font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
+.fix-page.is-fixed .fix-kicker { color: var(--green); }
+.fix-side { display: flex; flex-direction: column; gap: 20px; }
+.photo-open { display: block; cursor: zoom-in; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px; align-items: start; }
+.photo-grid figure { margin: 0; }
+.photo-grid img { width: 100%; }
+.photo-grid figcaption { margin-top: 8px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.photo-grid time { color: var(--muted); }
+
+/* The full-screen photo viewer. */
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; background: var(--ink); color: var(--paper); }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.viewer::backdrop { background: var(--ink); }
+.viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; font-size: 14px; }
+.viewer button { background: none; border: 2px solid var(--paper); color: var(--paper); font: 800 14px var(--sans); padding: 8px 14px; min-height: 44px; cursor: pointer; }
+.viewer button:hover { background: var(--paper); color: var(--ink); }
+.viewer-stage { overflow: auto; display: grid; }
+.viewer-stage img { width: 100%; height: 100%; min-height: 0; object-fit: contain; cursor: zoom-in; }
+.viewer-stage.zoomed { display: block; }
+.viewer-stage.zoomed img { width: auto; height: auto; max-width: none; margin: auto; cursor: zoom-out; }
+.viewer-caption { margin: 0; overflow-wrap: anywhere; }

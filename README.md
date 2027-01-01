@@ -11,7 +11,7 @@ src/pages/index.astro   the front page (3-column wall)
 src/pages/tags/         the Index page with tag filters
 src/pages/hall-of-fame.astro  Hall of Fame
 src/content/fixes/       one .md file per broken ad on the Fix-it desk
-src/pages/fix-it/       the Fix-it desk page (broken ads and their progress)
+src/pages/fix-it/       the Fix-it desk, and a page for each broken ad
 src/pages/ads/[id].astro  the page for a single ad (tall photos get a side-by-side layout automatically)
 admin/                  the private admin page (its own Worker)
 src/styles/global.css   all the styling
@@ -69,7 +69,11 @@ notified: 2026-12-29            # optional: add when you've told the vendor
 acknowledged: 2026-12-30        # optional: add when they reply
 fixed: 2027-01-04               # optional: add when it's fixed
 comment: "Half the letters fell off."   # optional: what the person who spotted it said
-update: "Emailed them on Monday."       # optional: your own comment about the fixing, desk only
+update: "Emailed them on Monday."       # optional: your own comment about the fixing
+photos:                         # optional: more photos, shown on its own page
+  - image: /ads/grand-opneing-2.jpg
+    caption: "All fixed."         # optional
+    added: 2027-01-04
 frontPage:                      # optional: also run it on the front page, as a Bad ad
   summary: "The subheadline."       # optional
   advertiser: "Mattress Co"         # optional
@@ -78,7 +82,7 @@ frontPage:                      # optional: also run it on the front page, as a 
 ---
 ```
 
-Without `frontPage` it shows on the Fix-it desk only. With it, it also gets a page at `/ads/grand-opneing/` and a "Needs fixing" label that links to the desk and turns to "Fixed" by itself.
+Every broken ad gets its own page at `/fix-it/grand-opneing/`. Without `frontPage` it's listed on the Fix-it desk only. With it, it's on the front page too, linking to that same page, with a "Needs fixing" label that turns to "Fixed" by itself.
 
 To move a tip along, add the next date. The page works out the status, the filter counts and the number of days.
 
