@@ -116,7 +116,6 @@ a.badge:hover { color: #fff; text-decoration: underline; }
 .ad-tall .ad-story { display: flex; flex-direction: column; gap: 20px; }
 .ad-text { display: flex; flex-direction: column; gap: 14px; }
 .comment { margin: 0; white-space: pre-line; font-family: var(--serif); font-size: 18px; line-height: 1.6; }
-.comment-owner span { font-family: var(--sans); font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .notes { font-family: var(--serif); font-size: 18px; line-height: 1.6; }
 .filed { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .filed a { color: var(--ink); margin-left: 8px; text-transform: none; letter-spacing: 0; font-size: 13px; }

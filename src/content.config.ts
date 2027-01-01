@@ -37,7 +37,6 @@ const ads = defineCollection({
     // Optional link to more about the ad (campaign page, social post). Must be https://.
     link: z.string().url().startsWith('https://').optional(),
     linkLabel: z.string().optional(),
-    ownerComment: z.string().optional(),
   }),
 });
 
@@ -67,10 +66,8 @@ const fixes = defineCollection({
     // Optional. Add this to also run it on the front page, as a Bad ad with its own
     // page at /ads/<file-name>/. Leave it out and it stays on the Fix-it desk only.
     frontPage: z.object({
-      // Both optional, and only shown on the front-page version: the subheadline,
-      // and your own comment about the ad.
+      // Optional subheadline.
       summary: z.string().optional(),
-      take: z.string().optional(),
       advertiser: z.string().min(1).default('Unknown'),
       tags: z.array(z.string().regex(/^[a-z0-9-]+$/, 'tags must be lowercase-with-dashes')).default([]),
       added: z.coerce.date(),

@@ -120,7 +120,7 @@ function fromTip(t) {
     kind: 'new', key: `new/${t.id}`, id: t.id, img: `/photo/${t.id}`, said: t.take, by: t.name || 'Anonymous', where: t.where, problem: t.problem,
     when: got.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
     dest: t.problem ? 'fix' : 'ad',
-    d: { title: '', problem: t.problem ?? '', location: t.where, mediaOwner: '', by: t.name ?? '', note: '', update: '', front: false, take: '', verdict: 'good', summary: '', advertiser: '', tags: '', comment: t.take ?? '', alt: '', dates: { reported: day(got) } },
+    d: { title: '', problem: t.problem ?? '', location: t.where, mediaOwner: '', by: t.name ?? '', update: '', front: false, verdict: 'good', summary: '', advertiser: '', tags: '', comment: t.take ?? '', alt: '', dates: { reported: day(got) } },
   };
 }
 /** The site takes a minute or two to rebuild, so until then get the photo from the repository. */
@@ -134,9 +134,9 @@ function fromFile(f, old) {
   const x = f.data, date = (v) => (v ? String(v).slice(0, 10) : '');
   const d = f.kind === 'fix'
     ? { title: x.title, problem: x.problem, location: x.location, mediaOwner: x.mediaOwner, by: x.spottedBy, comment: x.comment ?? '', update: x.update ?? '',
-        front: Boolean(x.frontPage), summary: x.frontPage?.summary ?? '', take: x.frontPage?.take ?? '',
+        front: Boolean(x.frontPage), summary: x.frontPage?.summary ?? '',
         advertiser: x.frontPage?.advertiser ?? '', tags: (x.frontPage?.tags ?? []).join(', '), dates: Object.fromEntries(STEPS.map(([s]) => [s, date(x[s])])) }
-    : { title: x.title, verdict: x.verdict, summary: x.summary, tags: (x.tags ?? []).join(', '), location: x.location, advertiser: x.advertiser, mediaOwner: x.mediaOwner, by: x.postedBy, comment: x.posterComment ?? '', note: x.ownerComment ?? '' };
+    : { title: x.title, verdict: x.verdict, summary: x.summary, tags: (x.tags ?? []).join(', '), location: x.location, advertiser: x.advertiser, mediaOwner: x.mediaOwner, by: x.postedBy, comment: x.posterComment ?? '' };
   const key = `${f.kind}/${f.id}`;
   return { kind: f.kind, key, front: Boolean(x.frontPage), id: f.id, version: f.version, sort: f.kind === 'fix' ? date(x.reported) : String(x.added), d, was: JSON.stringify(d),
     // A photo published a moment ago isn't on the site yet, so keep showing our own copy.
@@ -230,7 +230,6 @@ const fixFields = (i) => [
   ...(i.d.front ? [
     h('span', { class: 'cap red' }, 'Only on the front page'),
     input(i, 'summary', 'Subheadline (optional)', { max: 300, placeholder: 'The line under the headline' }),
-    input(i, 'take', 'My comment (optional)', { area: true, max: 3000, placeholder: 'The fun one' }),
     input(i, 'advertiser', 'Advertiser', { max: 120, placeholder: 'Unknown' }),
     input(i, 'tags', 'Tags (optional)', { max: 300, placeholder: 'nyc, tech-issue', hint: 'Separate with commas' }),
   ] : []),
@@ -240,7 +239,6 @@ const adFields = (i) => [
   h('div', { class: 'field' }, 'Good or bad?', chips('Good or bad', [['good', 'Good'], ['bad', 'Bad']], i.d.verdict, set(i, 'verdict'))),
   input(i, 'summary', 'Subheadline', { max: 300, placeholder: 'The line under the headline' }),
   input(i, 'comment', 'User’s comment (optional)', { area: true, max: 1000 }),
-  input(i, 'note', 'My comment (optional)', { area: true, max: 1000, placeholder: 'The fun one' }),
   input(i, 'advertiser', 'Advertiser', { max: 120, placeholder: 'Unknown' }), input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Unknown' }),
   input(i, 'location', 'Location'), input(i, 'by', 'Spotted by', { max: 80, placeholder: 'Anonymous' }),
   input(i, 'tags', 'Tags (optional)', { max: 300, placeholder: 'nyc, clever-copy', hint: 'Separate with commas' }),

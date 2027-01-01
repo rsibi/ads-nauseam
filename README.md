@@ -40,7 +40,6 @@ advertiser: "Burger Co"             # required ("Unknown" if not known)
 mediaOwner: "Some Outdoor Co"       # required ("Unknown" if not known)
 postedBy: "Alex"                    # required
 posterComment: "What the person who spotted it thinks. *Asterisks* make italics."  # optional
-ownerComment: "Your own take."      # optional, shows under theirs (its label is in src/config.ts)
 link: "https://…"                   # optional link shown after the comment
 linkLabel: "See the campaign"       # optional text for that link
 ---
@@ -73,7 +72,6 @@ comment: "Half the letters fell off."   # optional: what the person who spotted 
 update: "Emailed them on Monday."       # optional: your own comment about the fixing, desk only
 frontPage:                      # optional: also run it on the front page, as a Bad ad
   summary: "The subheadline."       # optional
-  take: "Your own comment on the ad."   # optional, front page only
   advertiser: "Mattress Co"         # optional
   tags: [typo]                      # optional
   added: 2026-12-28T09:30:00Z       # when it went on the front page
