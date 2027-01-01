@@ -1,18 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
+import FixAge from '../../components/FixAge.astro';
+import FixSteps from '../../components/FixSteps.astro';
 import { getFixes, PROBLEMS, statusIndex, STEPS } from '../../lib/fixes';
 import { inlineItalics } from '../../lib/text';
 import { UPDATE_LABEL } from '../../config';
 
 const fixes = await getFixes();
-const iso = (d: Date) => d.toISOString().slice(0, 10);
-const short = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const rows = fixes.map(({ data: d }, i) => {
-  const at = statusIndex(fixes[i]);
-  // Open tips count up to today; the script below redoes this in the visitor's browser.
-  const days = Math.max(0, Math.floor(((d.fixed?.getTime() ?? Date.now()) - d.reported.getTime()) / 86400000));
-  return { id: fixes[i].id, d, at, status: STEPS[at].id, age: `${d.fixed ? 'Fixed in' : 'Open for'} ${days} ${days === 1 ? 'day' : 'days'}` };
-});
+const rows = fixes.map((fix) => ({ id: fix.id, d: fix.data, status: STEPS[statusIndex(fix)].id, fix }));
 ---
 <Base section="fix" title="Fix-it desk" description="Broken billboards, sent in by readers and followed up until they're fixed.">
   <h1 class="section-title">Fix-it desk</h1>
@@ -30,29 +25,19 @@ const rows = fixes.map(({ data: d }, i) => {
     </div>
   </section>
   <section class="fix-list" aria-label="Broken ads, newest first">
-    {rows.map(({ id, d, at, status, age }) => (
+    {rows.map(({ id, d, status, fix }) => (
       <article id={id} class:list={['fix-row', { 'is-fixed': status === 'fixed' }]} data-status={status} data-problem={d.problem}>
-        <img class="fix-photo" src={d.image} alt={d.imageAlt} loading="lazy" />
+        <a class="fix-photo" href={`/fix-it/${id}/`}><img src={d.image} alt={d.imageAlt} loading="lazy" /></a>
         <div class="fix-text">
-          <p class="fix-kicker">{PROBLEMS[d.problem]} · <span data-open-since={d.fixed ? undefined : iso(d.reported)}>{age}</span></p>
-          <h2>{d.title}</h2>
+          <p class="fix-kicker">{PROBLEMS[d.problem]} · <FixAge fix={fix} /></p>
+          <h2><a href={`/fix-it/${id}/`}>{d.title}</a></h2>
           <p>{d.location}. Run by {d.mediaOwner}.</p>
           {d.comment && <p class="fix-quote">“<Fragment set:html={inlineItalics(d.comment)} />”</p>}
           <p>Spotted by {d.spottedBy}</p>
-          {d.frontPage && <p><a href={`/ads/${id}/`}>Read the story</a></p>}
+          {d.photos.length > 0 && <p><a href={`/fix-it/${id}/`}>See all {d.photos.length + 1} photos</a></p>}
         </div>
         {d.update && <div class="fix-note">{UPDATE_LABEL && <b>{UPDATE_LABEL}</b>}{d.update}</div>}
-        <ol class="fix-steps" aria-label="Progress">
-          {STEPS.map((s, i) => {
-            const date = d[s.id];
-            return (
-              <li class:list={{ done: i <= at }}>
-                <b>{s.label}</b>
-                {date ? <time datetime={iso(date)}>{short(date)}</time> : <span>{i < at ? 'No date' : 'Not yet'}</span>}
-              </li>
-            );
-          })}
-        </ol>
+        <FixSteps fix={fix} />
       </article>
     ))}
   </section>

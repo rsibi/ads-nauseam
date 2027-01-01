@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import FixAge from '../../components/FixAge.astro';
+import FixSteps from '../../components/FixSteps.astro';
+import { imageSize, noteTo } from '../../lib/ads';
+import { getFixes, PROBLEMS } from '../../lib/fixes';
+import { inlineItalics } from '../../lib/text';
+import { UPDATE_LABEL } from '../../config';
+
+export async function getStaticPaths() {
+  return (await getFixes()).map((fix) => ({ params: { id: fix.id }, props: { fix } }));
+}
+
+const { fix } = Astro.props;
+const d = fix.data;
+const front = d.frontPage;
+const advertiser = front && front.advertiser !== 'Unknown' ? front.advertiser : undefined;
+const main = await imageSize(d.image);
+// Same rule as the ad pages: only true panoramas get the one-column layout.
+const tall = main.width / main.height < 1.6;
+const more = await Promise.all(d.photos.map(async (p, i) => ({ ...p, ...(await imageSize(p.image)), alt: p.caption ?? `Photo ${i + 2} of this ad` })));
+const day = (v: Date) => v.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const facts = [['Advertiser', advertiser], ['Vendor', d.mediaOwner], ['Where', d.location], ['Spotted by', d.spottedBy]].filter(([, v]) => v);
+---
+<Base title={d.title} description={front?.summary || d.comment?.replace(/\*/g, '') || `${PROBLEMS[d.problem]}: ${d.location}`} section="fix">
+  <a class="back" href="/fix-it/">← Fix-it desk</a>
+  <article class:list={['ad', 'fix-page', tall ? 'ad-tall' : 'ad-wide', { 'is-fixed': d.fixed }]}>
+    <header class="ad-head">
+      <p class="fix-kicker">{PROBLEMS[d.problem]} · <FixAge fix={fix} /></p>
+      <h1>{d.title}</h1>
+      {front?.summary && <p class="deck">{front.summary}</p>}
+    </header>
+
+    <figure class="ad-photo">
+      <a class="photo-open" href={d.image} data-photo><img src={d.image} alt={d.imageAlt} width={main.width} height={main.height} /></a>
+    </figure>
+
+    <dl class="facts">
+      {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+
+    <div class="ad-story">
+      <div class="ad-text">
+        {d.comment && <p class="comment">“<Fragment set:html={inlineItalics(d.comment)} />”</p>}
+        {d.update && <div class="fix-note">{UPDATE_LABEL && <b>{UPDATE_LABEL}</b>}{d.update}</div>}
+        {front && front.tags.length > 0 && (
+          <p class="filed">Filed under {front.tags.map((t) => <a href={`/tags/?tag=${encodeURIComponent(t)}`}>#{t}</a>)}</p>
+        )}
+      </div>
+      <div class="fix-side">
+        <FixSteps fix={fix} />
+        <div class="actions">
+          <button type="button" class="btn" data-share>Share this</button>
+          {advertiser && <a class="btn" href={noteTo({ ...d, advertiser })}>Draft a note to the advertiser</a>}
+        </div>
+      </div>
+    </div>
+
+    {more.length > 0 && (
+      <section class="more">
+        <h2>More photos</h2>
+        <div class="photo-grid">
+          {more.map((p) => (
+            <figure>
+              <a class="photo-open" href={p.image} data-photo data-caption={p.caption}><img src={p.image} alt={p.alt} width={p.width} height={p.height} loading="lazy" /></a>
+              <figcaption>{p.caption && <>{p.caption} </>}<time datetime={p.added.toISOString()}>{day(p.added)}</time></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <dialog class="viewer" id="viewer" aria-label="Photo">
+    <div class="viewer-bar"><span id="viewer-count"></span><button type="button" id="viewer-close">Close</button></div>
+    <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt="" /></div>
+    <div class="viewer-bar"><button type="button" id="viewer-prev">Previous</button><p class="viewer-caption" id="viewer-caption"></p><button type="button" id="viewer-next">Next</button></div>
+  </dialog>
+</Base>
+
+<script src="../../scripts/share.ts"></script>
+<script src="../../scripts/viewer.ts"></script>

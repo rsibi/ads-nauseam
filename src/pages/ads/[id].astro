@@ -1,11 +1,12 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { fixLabel, getAds, hallLabel, imageSize } from '../../lib/ads';
+import { getAds, hallLabel, imageSize, noteTo } from '../../lib/ads';
 import { inlineItalics } from '../../lib/text';
 
 export async function getStaticPaths() {
-  const ads = await getAds();
+  // Broken ads have their page on the Fix-it desk instead.
+  const ads = (await getAds()).filter((ad) => !ad.fix);
   return ads.map((ad) => ({ params: { id: ad.id }, props: { ad } }));
 }
 
@@ -29,28 +30,17 @@ const facts = [
 ].filter(([, v]) => v) as [string, string][];
 
 // "More #tag": other ads sharing this ad's first tag that has any.
-const others = (await getAds()).filter((a) => a.id !== ad.id);
+const others = (await getAds()).filter((a) => a.href !== ad.href);
 const moreTag = d.tags.find((t) => others.some((a) => a.data.tags.includes(t)));
 const more = moreTag ? others.filter((a) => a.data.tags.includes(moreTag)).slice(0, 4) : [];
 
-const noteSubject = `About your ad: ${d.title}`;
-const noteBody = [
-  `Hello${d.advertiser && d.advertiser !== 'Unknown' ? ` ${d.advertiser} team` : ''},`,
-  '',
-  `I saw your ad "${d.title}"${d.location ? ` in ${d.location}` : ''}.`,
-  '',
-  (d.posterComment ?? '').replace(/\*/g, ''),
-  '',
-  'Thanks,',
-].join('\n');
-const mailto = `mailto:?subject=${encodeURIComponent(noteSubject)}&body=${encodeURIComponent(noteBody)}`;
+const mailto = noteTo({ ...d, comment: d.posterComment });
 ---
 <Base title={d.title} description={d.summary || d.posterComment?.replace(/\*/g, '') || undefined} section="front">
   <a class="back" href="/">← Front page</a>
   <article class:list={['ad', tall ? 'ad-tall' : 'ad-wide']}>
     <header class="ad-head">
       {d.hall && <span class={`badge badge-${d.hall}`}>{hallLabel[d.hall]}</span>}
-      {ad.fix && <a class={`badge badge-fix-${ad.fix}`} href={`/fix-it/#${ad.id}`}>{fixLabel[ad.fix]} · See progress</a>}
       <h1>{d.title}</h1>
       {d.summary && <p class="deck">{d.summary}</p>}
     </header>
@@ -83,7 +73,7 @@ const mailto = `mailto:?subject=${encodeURIComponent(noteSubject)}&body=${encode
         <h2>More #{moreTag}</h2>
         <div class="more-grid">
           {more.map((a) => (
-            <a href={`/ads/${a.id}/`}><img src={a.data.image} alt="" loading="lazy" /><span>{a.data.headline ?? a.data.title}</span></a>
+            <a href={a.href}><img src={a.data.image} alt="" loading="lazy" /><span>{a.data.headline ?? a.data.title}</span></a>
           ))}
         </div>
       </section>

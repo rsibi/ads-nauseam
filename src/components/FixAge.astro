@@ -1,0 +1,10 @@
+---
+import type { Fix } from '../lib/fixes';
+
+interface Props { fix: Fix }
+const { reported, fixed } = Astro.props.fix.data;
+// Open tips count up to today; src/scripts/days.ts redoes this in the visitor's browser.
+const days = Math.max(0, Math.floor(((fixed?.getTime() ?? Date.now()) - reported.getTime()) / 86400000));
+---
+<span data-open-since={fixed ? undefined : reported.toISOString().slice(0, 10)}>{fixed ? 'Fixed in' : 'Open for'} {days} {days === 1 ? 'day' : 'days'}</span>
+<script src="../scripts/days.ts"></script>

@@ -1,12 +1,5 @@
-// Fix-it desk: keep the day counts current, and filter by status and problem.
+// Fix-it desk: filter by status and problem.
 // The chosen filters live in the URL (?status=fixed&problem=typo) so a view can be shared.
-const now = new Date();
-const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-for (const el of document.querySelectorAll<HTMLElement>('[data-open-since]')) {
-  const days = Math.max(0, Math.round((today - Date.parse(el.dataset.openSince!)) / 86400000));
-  el.textContent = `Open for ${days} ${days === 1 ? 'day' : 'days'}`;
-}
-
 const rows = [...document.querySelectorAll<HTMLElement>('.fix-row')];
 const statusBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-status-btn]')];
 const problemBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-problem-btn]')];
