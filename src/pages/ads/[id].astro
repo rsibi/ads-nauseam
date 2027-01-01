@@ -68,7 +68,7 @@ const mailto = `mailto:?subject=${encodeURIComponent(noteSubject)}&body=${encode
       <div class="ad-text">
         {d.posterComment && <p class="comment" set:html={inlineItalics(d.posterComment)} />}
         {d.link && <p class="ad-link"><a href={d.link} rel="noopener noreferrer nofollow">{d.linkLabel ?? 'More about this ad'} →</a></p>}
-        {d.ownerComment && <p class="comment comment-owner"><span>{OWNER_LABEL}:</span> {d.ownerComment}</p>}
+        {d.ownerComment && <p class="comment comment-owner">{OWNER_LABEL && <span>{OWNER_LABEL} </span>}{d.ownerComment}</p>}
         {hasBody && <div class="notes"><Content /></div>}
         {d.tags.length > 0 && (
           <p class="filed">Filed under {d.tags.map((t) => <a href={`/tags/?tag=${encodeURIComponent(t)}`}>#{t}</a>)}</p>
