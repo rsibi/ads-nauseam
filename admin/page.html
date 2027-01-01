@@ -46,7 +46,7 @@ button:disabled { opacity: .5; cursor: default; }
 .big { object-fit: contain; }
 .quote { margin: 0; font: 20px/1.45 'Libre Caslon Text', Georgia, serif; overflow-wrap: anywhere; white-space: pre-line; }
 label, .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 800; }
-label small { font-weight: 400; font-size: 13px; color: var(--muted); }
+label small, .field small { font-weight: 400; font-size: 13px; color: var(--muted); }
 input, textarea { font: 16px 'Libre Franklin', system-ui, sans-serif; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: 10px 12px; width: 100%; }
 textarea { resize: vertical; min-height: 84px; }
 .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); font-size: 14px; }
@@ -120,16 +120,25 @@ function fromTip(t) {
     kind: 'new', key: `new/${t.id}`, id: t.id, img: `/photo/${t.id}`, said: t.take, by: t.name || 'Anonymous', where: t.where, problem: t.problem,
     when: got.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
     dest: t.problem ? 'fix' : 'ad',
-    d: { title: '', problem: t.problem ?? '', location: t.where, mediaOwner: '', by: t.name ?? '', note: '', verdict: 'good', summary: '', advertiser: '', tags: '', comment: t.take ?? '', alt: '', dates: { reported: day(got) } },
+    d: { title: '', problem: t.problem ?? '', location: t.where, mediaOwner: '', by: t.name ?? '', update: '', front: false, verdict: 'good', summary: '', advertiser: '', tags: '', comment: t.take ?? '', alt: '', dates: { reported: day(got) } },
+  };
+}
+/** The site takes a minute or two to rebuild, so until then get the photo from the repository. */
+function imgFallback(i) {
+  return (e) => {
+    const ads = `${S.site}/ads/`, src = e.target.src;
+    if (src.startsWith(ads)) e.target.src = i.img = `/site-photo/${src.slice(ads.length)}`;
   };
 }
 function fromFile(f, old) {
   const x = f.data, date = (v) => (v ? String(v).slice(0, 10) : '');
   const d = f.kind === 'fix'
-    ? { title: x.title, problem: x.problem, location: x.location, mediaOwner: x.mediaOwner, by: x.spottedBy, note: x.editorsNote ?? '', dates: Object.fromEntries(STEPS.map(([s]) => [s, date(x[s])])) }
-    : { title: x.title, verdict: x.verdict, summary: x.summary, tags: (x.tags ?? []).join(', '), location: x.location, advertiser: x.advertiser, mediaOwner: x.mediaOwner, by: x.postedBy, comment: x.posterComment ?? '', note: x.ownerComment ?? '' };
+    ? { title: x.title, problem: x.problem, location: x.location, mediaOwner: x.mediaOwner, by: x.spottedBy, comment: x.comment ?? '', update: x.update ?? '',
+        front: Boolean(x.frontPage), summary: x.frontPage?.summary ?? '',
+        advertiser: x.frontPage?.advertiser ?? '', tags: (x.frontPage?.tags ?? []).join(', '), dates: Object.fromEntries(STEPS.map(([s]) => [s, date(x[s])])) }
+    : { title: x.title, verdict: x.verdict, summary: x.summary, tags: (x.tags ?? []).join(', '), location: x.location, advertiser: x.advertiser, mediaOwner: x.mediaOwner, by: x.postedBy, comment: x.posterComment ?? '' };
   const key = `${f.kind}/${f.id}`;
-  return { kind: f.kind, key, id: f.id, version: f.version, sort: f.kind === 'fix' ? date(x.reported) : String(x.added), d, was: JSON.stringify(d),
+  return { kind: f.kind, key, front: Boolean(x.frontPage), id: f.id, version: f.version, sort: f.kind === 'fix' ? date(x.reported) : String(x.added), d, was: JSON.stringify(d),
     // A photo published a moment ago isn't on the site yet, so keep showing our own copy.
     img: old?.img.startsWith('blob:') ? old.img : x.image.startsWith('/') ? S.site + x.image : x.image };
 }
@@ -189,7 +198,7 @@ function publish(i) {
     const r = await call('/api/publish', form);
     S.items.push({ key: `${kind}/${r.name}`, img: URL.createObjectURL(photo), kind, d: {}, was: '{}' });
     return r;
-  }, { text: `${kind === 'fix' ? 'Added to the Fix-it desk' : 'Published'}. ${LIVE}` });
+  }, { text: `${kind === 'ad' ? 'Published' : i.d.front ? 'Added to the Fix-it desk and the front page' : 'Added to the Fix-it desk'}. ${LIVE}` });
 }
 const bin = (i) => act(() => call('/api/bin', { id: i.id }), { text: 'Binned.', undo: () => act(() => call('/api/unbin', { id: i.id }), { text: 'It’s back in your new tips.' }) });
 const save = (i) => act(() => call('/api/save', { kind: i.kind, id: i.id, version: i.version, data: i.d }), { text: `Saved. ${LIVE}` });
@@ -210,17 +219,26 @@ function input(i, key, label, { hint, area, max = 200, placeholder } = {}) {
 const set = (i, key) => (v) => { i.d[key] = v; i.touched = true; draw(); };
 const problemField = (i) => h('div', { class: 'field' }, 'Problem', chips('Problem', Object.entries(PROBLEMS), i.d.problem, set(i, 'problem')));
 const fixFields = (i) => [
-  input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }), problemField(i),
+  h('div', { class: 'field' }, 'On the front page too?', chips('On the front page too?', [[false, 'Fix-it desk only'], [true, 'Fix-it desk and front page']], i.d.front, set(i, 'front')),
+    !i.d.front && i.was && JSON.parse(i.was).front && h('small', null, 'Saving takes it off the front page and deletes its story. It stays on the desk.')),
+  input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }),
+  input(i, 'comment', 'User’s comment (optional)', { area: true, max: 1000 }), problemField(i),
   input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Outfront, JCDecaux, Intersection…' }),
   input(i, 'location', 'Location'), input(i, 'by', 'Spotted by', { max: 80, placeholder: 'Anonymous' }),
-  input(i, 'note', 'Editor’s note (optional)', { area: true, max: 1000, placeholder: 'Shows in a small box on the site' }),
+  h('span', { class: 'cap red' }, 'Only on the Fix-it desk'),
+  input(i, 'update', 'My comment (optional)', { area: true, max: 1000, placeholder: 'Emailed them, waiting to hear back' }),
+  ...(i.d.front ? [
+    h('span', { class: 'cap red' }, 'Only on the front page'),
+    input(i, 'summary', 'Subheadline (optional)', { max: 300, placeholder: 'The line under the headline' }),
+    input(i, 'advertiser', 'Advertiser', { max: 120, placeholder: 'Unknown' }),
+    input(i, 'tags', 'Tags (optional)', { max: 300, placeholder: 'nyc, tech-issue', hint: 'Separate with commas' }),
+  ] : []),
 ];
 const adFields = (i) => [
   input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }),
   h('div', { class: 'field' }, 'Good or bad?', chips('Good or bad', [['good', 'Good'], ['bad', 'Bad']], i.d.verdict, set(i, 'verdict'))),
-  input(i, 'summary', 'Short summary', { max: 300, placeholder: 'The line under the headline' }),
-  input(i, 'comment', 'Their comment (optional)', { area: true, max: 1000 }),
-  input(i, 'note', 'Editor’s note (optional)', { area: true, max: 1000 }),
+  input(i, 'summary', 'Subheadline', { max: 300, placeholder: 'The line under the headline' }),
+  input(i, 'comment', 'User’s comment (optional)', { area: true, max: 1000 }),
   input(i, 'advertiser', 'Advertiser', { max: 120, placeholder: 'Unknown' }), input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Unknown' }),
   input(i, 'location', 'Location'), input(i, 'by', 'Spotted by', { max: 80, placeholder: 'Anonymous' }),
   input(i, 'tags', 'Tags (optional)', { max: 300, placeholder: 'nyc, clever-copy', hint: 'Separate with commas' }),
@@ -268,9 +286,9 @@ function tagOf(i) {
   return h('span', { class: `cap ${p ? 'red' : 'green'}` }, PROBLEMS[p] ?? 'Just sharing');
 }
 function line(i) {
-  const sub = i.kind === 'new' ? `${i.by} · ${i.when}` : i.kind === 'ad' ? i.d.location : `${STEPS[stepAt(i)]?.[1]} · ${nice(i.d.dates[STEPS[stepAt(i)]?.[0]])}`;
+  const sub = i.kind === 'new' ? `${i.by} · ${i.when}` : i.kind === 'ad' ? i.d.location : `${STEPS[stepAt(i)]?.[1]} · ${nice(i.d.dates[STEPS[stepAt(i)]?.[0]])}${i.front ? ' · Front page' : ''}`;
   return h('button', { type: 'button', class: 'item', 'aria-pressed': String(i.key === S.sel), onclick: () => { S.sel = i.key; S.mail = false; say(); draw(); $('panes').classList.add('open'); if (innerWidth <= 860) scrollTo(0, 0); } },
-    h('img', { src: i.img, alt: '', loading: 'lazy' }),
+    h('img', { src: i.img, alt: '', loading: 'lazy', onerror: imgFallback(i) }),
     h('span', null, tagOf(i), h('b', null, i.kind === 'new' ? i.where : i.d.title), h('span', { class: 'meta' }, sub)));
 }
 function draw() {
@@ -282,7 +300,7 @@ function draw() {
   $('detail').replaceChildren(...(i ? [
     h('button', { type: 'button', class: 'link back', onclick: () => { $('panes').classList.remove('open'); say(); } }, 'Back to the list'),
     h('div', { class: 'two' },
-      h('div', { class: 'stack' }, h('img', { class: 'big', src: i.img, alt: 'Photo of this ad' }),
+      h('div', { class: 'stack' }, h('img', { class: 'big', src: i.img, alt: 'Photo of this ad', onerror: imgFallback(i) }),
         i.kind === 'new' && h('div', { class: 'stack tight' }, tagOf(i), i.said && h('p', { class: 'quote' }, `“${i.said}”`), h('span', { class: 'meta' }, i.where, h('br'), `Sent by ${i.by}, ${i.when}`))),
       h('div', { class: 'stack' }, i.kind === 'new' ? reviewer(i) : editor(i)))] : []));
 }

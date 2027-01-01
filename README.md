@@ -40,7 +40,6 @@ advertiser: "Burger Co"             # required ("Unknown" if not known)
 mediaOwner: "Some Outdoor Co"       # required ("Unknown" if not known)
 postedBy: "Alex"                    # required
 posterComment: "What the person who spotted it thinks. *Asterisks* make italics."  # optional
-ownerComment: "Your own note."      # optional
 link: "https://…"                   # optional link shown after the comment
 linkLabel: "See the campaign"       # optional text for that link
 ---
@@ -69,9 +68,17 @@ reported: 2026-12-28
 notified: 2026-12-29            # optional: add when you've told the vendor
 acknowledged: 2026-12-30        # optional: add when they reply
 fixed: 2027-01-04               # optional: add when it's fixed
-editorsNote: "Your comment."    # optional: leave out for no box
+comment: "Half the letters fell off."   # optional: what the person who spotted it said
+update: "Emailed them on Monday."       # optional: your own comment about the fixing, desk only
+frontPage:                      # optional: also run it on the front page, as a Bad ad
+  summary: "The subheadline."       # optional
+  advertiser: "Mattress Co"         # optional
+  tags: [typo]                      # optional
+  added: 2026-12-28T09:30:00Z       # when it went on the front page
 ---
 ```
+
+Without `frontPage` it shows on the Fix-it desk only. With it, it also gets a page at `/ads/grand-opneing/` and a "Needs fixing" label that links to the desk and turns to "Fixed" by itself.
 
 To move a tip along, add the next date. The page works out the status, the filter counts and the number of days.
 

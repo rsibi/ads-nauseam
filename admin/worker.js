@@ -126,7 +126,13 @@ function clean(kind, d) {
   const by = str(d.by, 80) || 'Anonymous';
   if (kind === 'fix') {
     if (!PROBLEMS.includes(d.problem)) throw new Problem('Pick what the problem is.');
-    const out = { title, problem: d.problem, location, mediaOwner, spottedBy: by, editorsNote: str(d.note, 1000) || undefined };
+    const out = { title, problem: d.problem, location, mediaOwner, spottedBy: by, comment: str(d.comment, 1000) || undefined, update: str(d.update, 1000) || undefined };
+    // Left undefined when it's for the desk only, which takes it off the front page.
+    if (d.front) out.frontPage = {
+      summary: str(d.summary, 300) || undefined,
+      advertiser: str(d.advertiser, 120) || 'Unknown', tags: tagList(d.tags),
+    };
+    else out.frontPage = undefined;
     let last = '';
     for (const s of STEPS) {
       const v = str(d.dates?.[s], 10);
@@ -138,14 +144,16 @@ function clean(kind, d) {
     if (!out.reported) throw new Problem('The reported date is missing.');
     return out;
   }
-  const tags = [...new Set(str(d.tags, 300).split(',').map(slug).filter(Boolean))];
   return {
-    title, verdict: d.verdict === 'bad' ? 'bad' : 'good', tags,
-    summary: need(d.summary, 300, 'The short summary'), location,
+    title, verdict: d.verdict === 'bad' ? 'bad' : 'good', tags: tagList(d.tags),
+    summary: need(d.summary, 300, 'The subheadline'), location,
     advertiser: str(d.advertiser, 120) || 'Unknown', mediaOwner, postedBy: by,
-    posterComment: str(d.comment, 1000) || undefined, ownerComment: str(d.note, 1000) || undefined,
+    posterComment: str(d.comment, 1000) || undefined,
   };
 }
+
+const tagList = (v) => [...new Set(str(v, 300).split(',').map(slug).filter(Boolean))];
+const now = () => new Date().toISOString().slice(0, 19) + 'Z';
 
 function slug(s) {
   return s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'’"“”]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
@@ -203,6 +211,7 @@ async function publish(env, form) {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Problem('The photo isn’t a JPG.');
   if (!(await env.TIPS.head(`pending/${id}/tip.json`))) throw new Problem('That tip has already been dealt with. Reload the page.', 409);
 
+  if (fields.frontPage) fields.frontPage.added = now();
   const taken = new Set((await readContent(env)).map((f) => f.id));
   const base = slug(fields.title) || 'tip';
   let name = base;
@@ -210,7 +219,7 @@ async function publish(env, form) {
 
   const image = { image: `/ads/${name}.jpg`, imageAlt: str(JSON.parse(form.get('data')).alt, 300) || `Photo of the ad at ${fields.location}` };
   const { title, ...others } = fields;
-  const doc = new Document({ title, ...image, ...others, ...(kind === 'ad' && { added: new Date().toISOString().slice(0, 19) + 'Z' }) });
+  const doc = new Document({ title, ...image, ...others, ...(kind === 'ad' && { added: now() }) });
   await commit(env, `${kind === 'fix' ? 'Add to the Fix-it desk' : 'Add ad'}: ${title}`, [
     { path: `${DIRS[kind]}/${name}.md`, text: join(doc, '\n') },
     { path: `public/ads/${name}.jpg`, base64: bytes.toBase64 ? bytes.toBase64() : btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')) },
@@ -234,6 +243,8 @@ async function save(env, body) {
   const { file } = await findFile(env, body);
   const fields = clean(file.kind, body.data ?? {});
   const { doc, rest } = split(file.text);
+  // Keep its place on the front page when it's already there.
+  if (fields.frontPage) fields.frontPage.added = doc.toJS().frontPage?.added ?? now();
   for (const [k, v] of Object.entries(fields)) {
     if (v === undefined) doc.delete(k);
     else if (JSON.stringify(doc.toJS()[k]) !== JSON.stringify(v)) doc.set(k, v);
@@ -254,6 +265,19 @@ async function remove(env, body) {
   return json({ ok: true });
 }
 
+const TYPE_BY_ENDING = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', svg: 'image/svg+xml' };
+
+/** A published photo straight from the repository, for the minute or two before the site has it. */
+async function sitePhoto(env, name) {
+  const type = /^[\w-]+(\.[\w-]+)*$/.test(name) && TYPE_BY_ENDING[name.split('.').pop().toLowerCase()];
+  if (!type) return new Response('Not found', { status: 404 });
+  const res = await fetch(`${env.GITHUB_API ?? 'https://api.github.com'}/repos/${env.GITHUB_REPO}/contents/public/ads/${name}?ref=${env.GITHUB_BRANCH}`, {
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw+json', 'User-Agent': 'ads-nauseam-admin' },
+  });
+  if (!res.ok) return new Response('Not found', { status: 404 });
+  return new Response(res.body, { headers: { 'Content-Type': type } });
+}
+
 async function photo(env, id) {
   const { objects } = await env.TIPS.list({ prefix: `pending/${tipId(id)}/photo.` });
   const file = objects[0] && await env.TIPS.get(objects[0].key);
@@ -271,6 +295,7 @@ async function route(request, env) {
   if (request.method === 'GET' && FONTS[url.pathname]) return new Response(FONTS[url.pathname], { headers: { 'Content-Type': 'font/woff2' } });
   if (at === 'GET /api/state') return state(env);
   if (request.method === 'GET' && url.pathname.startsWith('/photo/')) return photo(env, url.pathname.slice(7));
+  if (request.method === 'GET' && url.pathname.startsWith('/site-photo/')) return sitePhoto(env, url.pathname.slice(12));
   if (request.method === 'POST') {
     // Only our own page may make changes.
     if (request.headers.get('Origin') !== url.origin) return json({ error: 'Forbidden' }, 403);

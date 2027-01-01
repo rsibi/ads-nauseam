@@ -37,7 +37,6 @@ const ads = defineCollection({
     // Optional link to more about the ad (campaign page, social post). Must be https://.
     link: z.string().url().startsWith('https://').optional(),
     linkLabel: z.string().optional(),
-    ownerComment: z.string().optional(),
   }),
 });
 
@@ -59,8 +58,20 @@ const fixes = defineCollection({
     notified: z.coerce.date().optional(),
     acknowledged: z.coerce.date().optional(),
     fixed: z.coerce.date().optional(),
-    // Optional. Shows in a small box; leave it out and there is no box.
-    editorsNote: z.string().optional(),
+    // Optional. What the person who spotted it said. Shows on the desk, and on its page
+    // if it's on the front page too. *Asterisks* make italics.
+    comment: z.string().optional(),
+    // Optional. Your own comment about the fixing. Shows in a small box on the desk only.
+    update: z.string().optional(),
+    // Optional. Add this to also run it on the front page, as a Bad ad with its own
+    // page at /ads/<file-name>/. Leave it out and it stays on the Fix-it desk only.
+    frontPage: z.object({
+      // Optional subheadline.
+      summary: z.string().optional(),
+      advertiser: z.string().min(1).default('Unknown'),
+      tags: z.array(z.string().regex(/^[a-z0-9-]+$/, 'tags must be lowercase-with-dashes')).default([]),
+      added: z.coerce.date(),
+    }).optional(),
   }).refine((d) => {
     const dates = [d.reported, d.notified, d.acknowledged, d.fixed].filter((v) => v !== undefined);
     return dates.every((v, i) => i === 0 || v >= dates[i - 1]);
