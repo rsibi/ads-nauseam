@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getFixes, PROBLEMS, statusIndex, STEPS } from '../../lib/fixes';
+
+const fixes = await getFixes();
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const short = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const rows = fixes.map(({ data: d }, i) => {
+  const at = statusIndex(fixes[i]);
+  // Open tips count up to today; the script below redoes this in the visitor's browser.
+  const days = Math.max(0, Math.floor(((d.fixed?.getTime() ?? Date.now()) - d.reported.getTime()) / 86400000));
+  return { d, at, status: STEPS[at].id, age: `${d.fixed ? 'Fixed in' : 'Open for'} ${days} ${days === 1 ? 'day' : 'days'}` };
+});
+---
+<Base section="fix" title="Fix-it desk" description="Broken billboards, sent in by readers and followed up until they're fixed.">
+  <h1 class="section-title">Fix-it desk</h1>
+  <p class="section-deck">Broken billboards, sent in by readers and followed up until they’re fixed.</p>
+  <section class="filters" aria-label="Filter tips">
+    <div class="chips" role="group" aria-label="Status">
+      <button type="button" data-status-btn="all" aria-pressed="true">All <span class="count">{rows.length}</span></button>
+      {STEPS.map((s) => (
+        <button type="button" data-status-btn={s.id} aria-pressed="false">{s.label} <span class="count">{rows.filter((r) => r.status === s.id).length}</span></button>
+      ))}
+    </div>
+    <div class="chips" role="group" aria-label="Problem">
+      <button type="button" data-problem-btn="all" aria-pressed="true">Any problem</button>
+      {Object.entries(PROBLEMS).map(([id, label]) => <button type="button" data-problem-btn={id} aria-pressed="false">{label}</button>)}
+    </div>
+  </section>
+  <section class="fix-list" aria-label="Broken ads, newest first">
+    {rows.map(({ d, at, status, age }) => (
+      <article class:list={['fix-row', { 'is-fixed': status === 'fixed' }]} data-status={status} data-problem={d.problem}>
+        <img class="fix-photo" src={d.image} alt={d.imageAlt} loading="lazy" />
+        <div class="fix-text">
+          <p class="fix-kicker">{PROBLEMS[d.problem]} · <span data-open-since={d.fixed ? undefined : iso(d.reported)}>{age}</span></p>
+          <h2>{d.title}</h2>
+          <p>{d.location}. Run by {d.mediaOwner}.</p>
+          <p>Spotted by {d.spottedBy}</p>
+        </div>
+        {d.editorsNote && <div class="fix-note"><b>Editor’s note</b>{d.editorsNote}</div>}
+        <ol class="fix-steps" aria-label="Progress">
+          {STEPS.map((s, i) => {
+            const date = d[s.id];
+            return (
+              <li class:list={{ done: i <= at }}>
+                <b>{s.label}</b>
+                {date ? <time datetime={iso(date)}>{short(date)}</time> : <span>{i < at ? 'No date' : 'Not yet'}</span>}
+              </li>
+            );
+          })}
+        </ol>
+      </article>
+    ))}
+  </section>
+  <p class="empty" id="empty" role="status" hidden>Nothing here matches. Try another filter.</p>
+</Base>
+<script src="../../scripts/fixes.ts"></script>

@@ -41,4 +41,30 @@ const ads = defineCollection({
   }),
 });
 
-export const collections = { ads };
+// One broken ad = one markdown file in src/content/fixes/, shown on /fix-it/.
+// The status is the last step with a date, so moving a tip along = adding a date.
+const fixes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/fixes' }),
+  schema: z.object({
+    title: z.string().min(1),
+    image: z.string().refine((v) => v.startsWith('/') || v.startsWith('https://'), {
+      message: 'image must start with "/" or "https://"',
+    }),
+    imageAlt: z.string(),
+    problem: z.enum(['typo', 'screen-out', 'damaged', 'outdated', 'other']),
+    location: z.string().min(1),
+    mediaOwner: z.string().min(1),
+    spottedBy: z.string().min(1),
+    reported: z.coerce.date(),
+    notified: z.coerce.date().optional(),
+    acknowledged: z.coerce.date().optional(),
+    fixed: z.coerce.date().optional(),
+    // Optional. Shows in a small box; leave it out and there is no box.
+    editorsNote: z.string().optional(),
+  }).refine((d) => {
+    const dates = [d.reported, d.notified, d.acknowledged, d.fixed].filter((v) => v !== undefined);
+    return dates.every((v, i) => i === 0 || v >= dates[i - 1]);
+  }, { message: 'dates must be in order: reported, notified, acknowledged, fixed' }),
+});
+
+export const collections = { ads, fixes };
