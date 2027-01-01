@@ -69,11 +69,11 @@ reported: 2026-12-28
 notified: 2026-12-29            # optional: add when you've told the vendor
 acknowledged: 2026-12-30        # optional: add when they reply
 fixed: 2027-01-04               # optional: add when it's fixed
-editorsNote: "Your comment."    # optional: leave out for no box
+comment: "What's happening."    # optional: what the person who spotted it said
 frontPage:                      # optional: also run it on the front page, as a Bad ad
   title: "Grand, but not opening"   # optional, falls back to the title above
-  summary: "The line under the headline."
-  take: "Your commentary."          # optional, falls back to the editor's note
+  summary: "The line under the headline."  # optional
+  take: "Your own take."            # optional, shows next to the comment as the editor's note
   advertiser: "Mattress Co"         # optional
   tags: [typo]                      # optional
   added: 2026-12-28T09:30:00Z       # when it went on the front page

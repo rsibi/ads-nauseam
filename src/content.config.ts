@@ -59,15 +59,17 @@ const fixes = defineCollection({
     notified: z.coerce.date().optional(),
     acknowledged: z.coerce.date().optional(),
     fixed: z.coerce.date().optional(),
-    // Optional. Shows in a small box; leave it out and there is no box.
-    editorsNote: z.string().optional(),
+    // Optional. What the person who spotted it said is happening. Shows in a small box
+    // on the desk, and on its page if it's on the front page too. *Asterisks* make italics.
+    comment: z.string().optional(),
     // Optional. Add this to also run it on the front page, as a Bad ad with its own
     // page at /ads/<file-name>/. Leave it out and it stays on the Fix-it desk only.
     frontPage: z.object({
       // Falls back to the title above.
       title: z.string().optional(),
-      summary: z.string().min(1),
-      // Your commentary for its page; falls back to the editor's note.
+      // Both optional, and only shown on the front-page version: the line under the
+      // headline, and your own commentary (next to the comment above, not instead of it).
+      summary: z.string().optional(),
       take: z.string().optional(),
       advertiser: z.string().min(1).default('Unknown'),
       tags: z.array(z.string().regex(/^[a-z0-9-]+$/, 'tags must be lowercase-with-dashes')).default([]),

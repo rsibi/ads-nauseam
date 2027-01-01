@@ -7,7 +7,7 @@ location: "NJ Turnpike"
 mediaOwner: "Outfront"
 spottedBy: "Sibi"
 reported: 2026-12-15
-editorsNote: "I love seeing billboards that my company bought or ran, but it's equally painful when things like this happen!"
+comment: "I love seeing billboards that my company bought or ran, but it's equally painful when things like this happen!"
 frontPage:
   title: "Now you see me, now you don't"
   summary: "It's unfortunate and unlucky that the copy says, \"See\""

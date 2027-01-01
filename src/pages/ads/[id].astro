@@ -45,14 +45,14 @@ const noteBody = [
 ].join('\n');
 const mailto = `mailto:?subject=${encodeURIComponent(noteSubject)}&body=${encodeURIComponent(noteBody)}`;
 ---
-<Base title={d.title} description={d.summary} section="front">
+<Base title={d.title} description={d.summary || d.posterComment?.replace(/\*/g, '') || undefined} section="front">
   <a class="back" href="/">← Front page</a>
   <article class:list={['ad', tall ? 'ad-tall' : 'ad-wide']}>
     <header class="ad-head">
       {d.hall && <span class={`badge badge-${d.hall}`}>{hallLabel[d.hall]}</span>}
       {ad.fix && <a class={`badge badge-fix-${ad.fix}`} href={`/fix-it/#${ad.id}`}>{fixLabel[ad.fix]} · See progress</a>}
       <h1>{d.title}</h1>
-      <p class="deck">{d.summary}</p>
+      {d.summary && <p class="deck">{d.summary}</p>}
     </header>
 
     <figure class="ad-photo">
