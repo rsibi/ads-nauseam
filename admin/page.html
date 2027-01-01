@@ -219,7 +219,7 @@ function input(i, key, label, { hint, area, max = 200, placeholder } = {}) {
 const set = (i, key) => (v) => { i.d[key] = v; i.touched = true; draw(); };
 const problemField = (i) => h('div', { class: 'field' }, 'Problem', chips('Problem', Object.entries(PROBLEMS), i.d.problem, set(i, 'problem')));
 const fixFields = (i) => [
-  h('div', { class: 'field' }, 'Where should it show?', chips('Where should it show?', [[false, 'Fix-it desk only'], [true, 'Fix-it desk and front page']], i.d.front, set(i, 'front')),
+  h('div', { class: 'field' }, 'On the front page too?', chips('On the front page too?', [[false, 'Fix-it desk only'], [true, 'Fix-it desk and front page']], i.d.front, set(i, 'front')),
     !i.d.front && i.was && JSON.parse(i.was).front && h('small', null, 'Saving takes it off the front page and deletes its story. It stays on the desk.')),
   input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }), problemField(i),
   input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Outfront, JCDecaux, Intersection…' }),
