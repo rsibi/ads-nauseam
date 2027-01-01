@@ -198,7 +198,7 @@ function publish(i) {
     const r = await call('/api/publish', form);
     S.items.push({ key: `${kind}/${r.name}`, img: URL.createObjectURL(photo), kind, d: {}, was: '{}' });
     return r;
-  }, { text: `${kind === 'fix' ? 'Added to the Fix-it desk' : 'Published'}. ${LIVE}` });
+  }, { text: `${kind === 'ad' ? 'Published' : i.d.front ? 'Added to the Fix-it desk and the front page' : 'Added to the Fix-it desk'}. ${LIVE}` });
 }
 const bin = (i) => act(() => call('/api/bin', { id: i.id }), { text: 'Binned.', undo: () => act(() => call('/api/unbin', { id: i.id }), { text: 'It’s back in your new tips.' }) });
 const save = (i) => act(() => call('/api/save', { kind: i.kind, id: i.id, version: i.version, data: i.d }), { text: `Saved. ${LIVE}` });
@@ -219,16 +219,17 @@ function input(i, key, label, { hint, area, max = 200, placeholder } = {}) {
 const set = (i, key) => (v) => { i.d[key] = v; i.touched = true; draw(); };
 const problemField = (i) => h('div', { class: 'field' }, 'Problem', chips('Problem', Object.entries(PROBLEMS), i.d.problem, set(i, 'problem')));
 const fixFields = (i) => [
+  h('div', { class: 'field' }, 'Where should it show?', chips('Where should it show?', [[false, 'Fix-it desk only'], [true, 'Fix-it desk and front page']], i.d.front, set(i, 'front')),
+    !i.d.front && i.was && JSON.parse(i.was).front && h('small', null, 'Saving takes it off the front page and deletes its story. It stays on the desk.')),
   input(i, 'title', 'Headline', { placeholder: 'What should it say on the site?' }), problemField(i),
   input(i, 'mediaOwner', 'Vendor', { max: 120, placeholder: 'Outfront, JCDecaux, Intersection…' }),
   input(i, 'location', 'Location'), input(i, 'by', 'Spotted by', { max: 80, placeholder: 'Anonymous' }),
   input(i, 'note', 'Editor’s note (optional)', { area: true, max: 1000, placeholder: 'Shows in a small box on the site' }),
-  h('div', { class: 'field' }, 'Also on the front page?', chips('Also on the front page?', [[false, 'No, desk only'], [true, 'Yes, run it']], i.d.front, set(i, 'front')),
-    !i.d.front && i.was && JSON.parse(i.was).front && h('small', null, 'Saving takes it off the front page and deletes its story. It stays on the desk.')),
   ...(i.d.front ? [
+    h('span', { class: 'cap red' }, 'For the front page'),
     input(i, 'frontTitle', 'Front-page headline (optional)', { placeholder: 'Same as the headline above' }),
     input(i, 'summary', 'Short summary', { max: 300, placeholder: 'The line under the headline' }),
-    input(i, 'take', 'Your take (optional)', { area: true, max: 3000, hint: 'Shows on its page. Leave blank to use the editor’s note.' }),
+    input(i, 'take', 'Your take (optional)', { area: true, max: 3000, hint: 'Anything you want to say about it. Leave blank to use the editor’s note.' }),
     input(i, 'advertiser', 'Advertiser', { max: 120, placeholder: 'Unknown' }),
     input(i, 'tags', 'Tags (optional)', { max: 300, placeholder: 'nyc, tech-issue', hint: 'Separate with commas' }),
   ] : []),
