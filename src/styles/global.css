@@ -35,6 +35,10 @@ img { max-width: 100%; display: block; height: auto; }
 .sections a[aria-current="page"] { background: var(--ink); color: var(--paper); }
 .sections .tip { color: var(--red); margin-left: auto; }
 .sections .tip[aria-current="page"] { background: var(--red); color: #fff; }
+@media (max-width: 600px) {
+  .sections { flex-wrap: wrap; }
+  .sections a { padding: 8px 12px; }
+}
 main { padding-top: 24px; }
 
 /* Front page: newspaper columns. Images keep their own shape: never cropped. */
@@ -172,3 +176,27 @@ main { padding-top: 24px; }
 .send.sending { opacity: .6; cursor: wait; }
 .fine { font-size: 13px; color: var(--muted); margin-top: 12px; }
 .tip-error { background: var(--red); color: #fff; font-weight: 800; padding: 12px 14px; margin: 0 0 16px; }
+
+/* Fix-it desk: photo, details, then the progress steps down the side. */
+.fix-row { display: grid; grid-template: "photo text steps" auto "photo note steps" 1fr / 240px minmax(0, 1fr) 320px; gap: 14px 28px; align-items: start; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.fix-list .fix-row:first-child { padding-top: 0; }
+.fix-photo { grid-area: photo; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.fix-text { grid-area: text; display: flex; flex-direction: column; gap: 5px; }
+.fix-text p { margin: 0; font-size: 14px; color: var(--muted); }
+.fix-text .fix-kicker { font-weight: 800; font-size: 12px; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
+.fix-text h2 { margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2; text-wrap: balance; }
+.fix-note { grid-area: note; border: 2px solid var(--ink); background: #fff; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+.fix-note b { display: block; font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+.fix-steps { grid-area: steps; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.35; }
+.fix-steps li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--rule); color: #5f5a50; }
+.fix-steps li::before { content: ""; width: 12px; height: 12px; flex: none; background: #cfc8b8; }
+.fix-steps .done { color: var(--ink); }
+.fix-steps .done::before { background: var(--red); }
+.fix-steps b { flex: 1; font-weight: 800; }
+.is-fixed .fix-kicker { color: var(--green); }
+.is-fixed .done::before { background: var(--green); }
+@media (max-width: 900px) {
+  .fix-row { grid-template: "photo text" auto "note note" auto "steps steps" auto / 112px minmax(0, 1fr); gap: 0 14px; padding: 20px 0; }
+  .fix-note, .fix-steps { margin-top: 14px; }
+  .fix-steps li { padding: 8px 0; }
+}

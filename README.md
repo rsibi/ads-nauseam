@@ -10,6 +10,8 @@ public/ads/             the ad images
 src/pages/index.astro   the front page (3-column wall)
 src/pages/tags/         the Index page with tag filters
 src/pages/hall-of-fame.astro  Hall of Fame
+src/content/fixes/       one .md file per broken ad on the Fix-it desk
+src/pages/fix-it/       the Fix-it desk page (broken ads and their progress)
 src/pages/ads/[id].astro  the page for a single ad (tall photos get a side-by-side layout automatically)
 src/styles/global.css   all the styling
 public/_headers         security headers for Cloudflare Pages
@@ -48,6 +50,29 @@ Anything written here (optional) shows as longer notes on the ad's page.
 3. Commit it to the branch Cloudflare publishes from. The site rebuilds in about a minute.
 
 If a required field is missing or a tag has spaces or capitals, the build fails with a message naming the file, so a broken ad never goes live.
+
+## Add or update a broken ad on the Fix-it desk
+
+Only things that can be fixed go here; good and bad ads stay in `src/content/ads/`. Put the photo in `public/ads/`, then create `src/content/fixes/grand-opneing.md`:
+
+```md
+---
+title: "Mattress store celebrates its grand opneing"
+image: /ads/grand-opneing.jpg
+imageAlt: "Yellow billboard reading Grand Opneing"
+problem: typo                   # typo, screen-out, damaged, outdated or other
+location: "Route 9, northbound"
+mediaOwner: "Some Outdoor Co"   # the vendor ("Unknown" if not known)
+spottedBy: "Alex"
+reported: 2026-12-28
+notified: 2026-12-29            # optional: add when you've told the vendor
+acknowledged: 2026-12-30        # optional: add when they reply
+fixed: 2027-01-04               # optional: add when it's fixed
+editorsNote: "Your comment."    # optional: leave out for no box
+---
+```
+
+To move a tip along, add the next date. The page works out the status, the filter counts and the number of days.
 
 **Images elsewhere later:** `image` can also be a full `https://…` URL, so photos can move to Cloudflare R2 without touching anything else. When that happens, add the R2 domain to `img-src` in `public/_headers`.
 

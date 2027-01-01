@@ -8,7 +8,7 @@ import '@fontsource/libre-caslon-text/latin-400.css';
 import '@fontsource/libre-caslon-text/latin-400-italic.css';
 import '../styles/global.css';
 
-type Section = 'front' | 'index' | 'fame' | 'tip' | null;
+type Section = 'front' | 'index' | 'fame' | 'fix' | 'tip' | null;
 interface Props {
   title?: string;
   description?: string;
@@ -20,6 +20,7 @@ const tabs: { id: Section; href: string; label: string }[] = [
   { id: 'front', href: '/', label: 'Front page' },
   { id: 'index', href: '/tags/', label: 'Index' },
   { id: 'fame', href: '/hall-of-fame/', label: 'Hall of Fame' },
+  { id: 'fix', href: '/fix-it/', label: 'Fix-it desk' },
 ];
 ---
 <!doctype html>
