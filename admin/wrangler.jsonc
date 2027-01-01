@@ -1,0 +1,20 @@
+// The private admin page. A separate Worker with its own address, so Cloudflare
+// Access can lock all of it without touching the public site. Setup: see README.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "ads-nauseam-admin",
+  "compatibility_date": "2026-12-01",
+  "main": "./worker.js",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{ "type": "Data", "globs": ["**/*.woff2"], "fallthrough": true }],
+  "r2_buckets": [{ "binding": "TIPS", "bucket_name": "ads-nauseam-tips" }],
+  "vars": {
+    "GITHUB_REPO": "rsibi/ads-nauseam",
+    "GITHUB_BRANCH": "main",
+    "SITE_URL": "https://ads-nauseam.rsibi93.workers.dev"
+  }
+  // Secrets, added in the dashboard and never stored here:
+  //   ADMIN_EMAIL   the only email allowed in
+  //   GITHUB_TOKEN  fine-grained token, this repository only, Contents: read and write
+}
