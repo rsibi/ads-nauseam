@@ -40,7 +40,7 @@ advertiser: "Burger Co"             # required ("Unknown" if not known)
 mediaOwner: "Some Outdoor Co"       # required ("Unknown" if not known)
 postedBy: "Alex"                    # required
 posterComment: "What the person who spotted it thinks. *Asterisks* make italics."  # optional
-ownerComment: "Your own note."      # optional
+ownerComment: "Your own take."      # optional, shows as "Sibi says" (change the label in src/config.ts)
 link: "https://…"                   # optional link shown after the comment
 linkLabel: "See the campaign"       # optional text for that link
 ---
@@ -73,7 +73,7 @@ comment: "What's happening."    # optional: what the person who spotted it said
 frontPage:                      # optional: also run it on the front page, as a Bad ad
   title: "Grand, but not opening"   # optional, falls back to the title above
   summary: "The line under the headline."  # optional
-  take: "Your own take."            # optional, shows next to the comment as the editor's note
+  take: "Your own take."            # optional, shows under the comment as "Sibi says"
   advertiser: "Mattress Co"         # optional
   tags: [typo]                      # optional
   added: 2026-12-28T09:30:00Z       # when it went on the front page
